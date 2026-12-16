@@ -219,8 +219,56 @@ header { border-bottom:1px solid var(--line); }
     .hero-art { max-width:19rem; }
     .study { margin-top:1.5rem; }
 }
+#mode {
+    display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
+    font-size:.875rem; padding:.32rem .6rem; min-height:2.35rem;
+    background:var(--tone); color:var(--green); border:0; white-space:nowrap;
+}
+#mode::before { content:"☾"; font:1.25rem/1 Georgia,serif; }
+#mode:hover { background:var(--lime); }
+:root[data-mode="dark"] {
+    color-scheme:dark; --paper:#181820; --ink:#f2eff4; --muted:#c2becb;
+    --line:#45434f; --panel:#22222c; --green:var(--night-accent,#ffb7d3);
+    --tone:color-mix(in srgb,var(--green) 9%,var(--paper));
+    --lime:color-mix(in srgb,var(--green) 20%,var(--paper));
+    --dark:#101017;
+}
+[data-theme="indigo"] { --night-accent:#b7c2ff; }
+[data-theme="mint"] { --night-accent:#95e3c6; }
+[data-theme="amber"] { --night-accent:#ffcf83; }
+[data-theme="peach"] { --night-accent:#ffb18d; }
+[data-theme="sky"] { --night-accent:#94d7ff; }
+[data-theme="lavender"] { --night-accent:#d9b2ff; }
+[data-theme="matcha"] { --night-accent:#c6e792; }
+[data-theme="berry"] { --night-accent:#ff9dcc; }
+[data-mode="dark"] #mode::before { content:"☀"; }
+[data-mode="dark"] :is(button,.box) { background-color:var(--tone); color:var(--ink); }
+[data-mode="dark"] :is(button:enabled:hover,.done[aria-pressed=true],.box.active,.copy.copied) { background-color:var(--lime); }
+[data-mode="dark"] .pitfall { background:#332820; border-color:#dea36a; }
+[data-mode="dark"] .side input { color:var(--ink); }
+[data-mode="dark"] .vignette { filter:invert(1) hue-rotate(180deg) brightness(1.45); mix-blend-mode:screen; }
+[data-mode="dark"] :is(.hero-art img,.chapter-art,.scenery) { filter:brightness(.82); }
+@media(max-width:940px) { .finder-trigger kbd,.palette span { display:none; } }
+@media(max-width:740px) {
+    .bar { display:grid; grid-template-columns:1fr auto auto; padding:.55rem 0; gap:.35rem .55rem; }
+    .bar nav { grid-row:2; grid-column:1 / 3; margin:0; }
+    .palette { grid-row:1; grid-column:2; }
+    #mode { grid-row:1; grid-column:3; }
+    .finder-trigger { grid-row:2; grid-column:3; }
+    html { scroll-padding-top:7rem; }
+}
+@media(max-width:380px) { .brand b { display:none; } #mode::before { display:none; } }
 </style>
 <script>
+const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
+const modeKey = 'c-workshop-mode-v1';
+let preferredMode;
+try { preferredMode = localStorage.getItem(modeKey); } catch {}
+function resolveMode() {
+    if (preferredMode === 'light' || preferredMode === 'dark') return preferredMode;
+    return systemMode.matches ? 'dark' : 'light';
+}
+document.documentElement.dataset.mode = resolveMode();
 try {
     const savedTheme = localStorage.getItem('c-workshop-theme-v1');
     if (['sakura', 'indigo', 'mint', 'amber', 'peach', 'sky', 'lavender', 'matcha', 'berry'].includes(savedTheme)) {
@@ -230,7 +278,7 @@ try {
 </script>
 </head>
 <body id="top">
-<header><div class="bar"><a class="brand" href="#top"><b aria-hidden="true">C</b>C 语言小工坊</a><button class="finder-trigger" type="button" aria-haspopup="dialog">搜索<kbd>Ctrl K</kbd></button><nav aria-label="主导航"><a href="#roadmap">路线图</a><a href="#lessons">课程</a><a href="#compare">速查表</a></nav><label class="palette" for="theme"><span>主题色</span><select id="theme"><option value="sakura">樱花粉</option><option value="indigo">靛青蓝</option><option value="mint">薄荷绿</option><option value="amber">琥珀黄</option><option value="peach">蜜桃橙</option><option value="sky">晴空蓝</option><option value="lavender">薰衣草紫</option><option value="matcha">抹茶绿</option><option value="berry">莓果玫红</option></select></label></div></header>
+<header><div class="bar"><a class="brand" href="#top"><b aria-hidden="true">C</b>C 语言小工坊</a><button class="finder-trigger" type="button" aria-haspopup="dialog">搜索<kbd>Ctrl K</kbd></button><nav aria-label="主导航"><a href="#roadmap">路线图</a><a href="#lessons">课程</a><a href="#compare">速查表</a></nav><label class="palette" for="theme"><span>主题色</span><select id="theme" aria-label="主题色"><option value="sakura">樱花粉</option><option value="indigo">靛青蓝</option><option value="mint">薄荷绿</option><option value="amber">琥珀黄</option><option value="peach">蜜桃橙</option><option value="sky">晴空蓝</option><option value="lavender">薰衣草紫</option><option value="matcha">抹茶绿</option><option value="berry">莓果玫红</option></select></label><button id="mode" type="button">夜间</button></div></header>
 <dialog id="finder" aria-label="搜索知识点">
 <form method="dialog"><input id="query" type="search" aria-label="搜索全部笔记" placeholder="搜知识点或写法，例如 scanf" autofocus><button>关闭</button></form>
 <div id="matches"></div></dialog>
@@ -357,6 +405,21 @@ const topicDetails = {
     ],
 };
 const $ = (selector) => document.querySelector(selector);
+const modeButton = $('#mode');
+function renderMode() {
+    const mode = resolveMode();
+    document.documentElement.dataset.mode = mode;
+    modeButton.textContent = mode === 'dark' ? '日间' : '夜间';
+    modeButton.title = '切换到' + modeButton.textContent + '模式';
+    modeButton.setAttribute('aria-label', modeButton.title);
+}
+modeButton.addEventListener('click', () => {
+    preferredMode = resolveMode() === 'dark' ? 'light' : 'dark';
+    renderMode();
+    try { localStorage.setItem(modeKey, preferredMode); } catch {}
+});
+systemMode.addEventListener('change', renderMode);
+renderMode();
 const themePicker = $('#theme');
 themePicker.value = document.documentElement.dataset.theme || 'sakura';
 themePicker.addEventListener('change', () => {
