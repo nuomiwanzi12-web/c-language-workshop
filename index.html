@@ -102,6 +102,60 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,s
     transform:rotate(var(--tilt));
 }
 .topic pre { clear:both; }
+nav a, #toc a, summary, .palette select, button, .hero .button {
+    transition:background-color .18s, color .18s, box-shadow .18s, transform .16s;
+}
+nav a { position:relative; }
+nav a::after {
+    content:""; position:absolute; left:0; right:0; bottom:-.12rem;
+    height:3px; border-radius:50%; background:var(--green);
+    transform:scaleX(0); transform-origin:left; transition:transform .2s;
+}
+nav a:is(:hover,:focus-visible)::after { transform:scaleX(1) rotate(-2deg); }
+#toc a { padding:.26rem .5rem; border-radius:.3rem; }
+#toc a[aria-current] { background:var(--lime); color:var(--ink); box-shadow:inset 3px 0 var(--green); }
+#toc a.finished::after { content:" ✓"; font-weight:800; }
+summary { list-style:none; display:flex; align-items:center; gap:.65rem; }
+summary::-webkit-details-marker { display:none; }
+summary::before {
+    content:""; width:.45rem; height:.45rem; flex:none;
+    border:solid currentColor; border-width:0 2px 2px 0;
+    transform:rotate(-45deg); transition:transform .18s;
+}
+details[open] > summary::before { transform:rotate(45deg); }
+.lesson summary { color:var(--green); }
+.lesson details[open] > summary { margin-bottom:.5rem; }
+button:disabled { opacity:.55; cursor:default; }
+@media (hover:hover) and (pointer:fine) {
+    #toc a:hover,button:enabled:hover,.palette select:hover { background:var(--lime); }
+    button:enabled:hover,.palette select:hover { transform:translateY(-2px); box-shadow:0 3px 0 var(--green); }
+    summary:hover { transform:translateX(3px); }
+    .chapter-art { transition:transform .25s ease-out,box-shadow .25s; }
+    .chapter-art:hover { transform:rotate(2deg) translateY(-3px); box-shadow:3px 4px 0 var(--lime); }
+    .topic:hover .vignette { animation:sticker .5s ease-out; }
+    .table-wrap tbody tr:hover { background:var(--tone); }
+}
+button:enabled:active,.hero .button:active,#toc a:active { transform:translateY(1px) scale(.98); box-shadow:none; }
+@keyframes sticker {
+    35% { transform:translateY(-4px) rotate(9deg); }
+    70% { transform:rotate(-7deg); }
+}
+@keyframes reveal {
+    from { opacity:0; transform:translateY(-5px); }
+    to { opacity:1; transform:translateY(0); }
+}
+@keyframes stamp {
+    0% { transform:scale(.95); }
+    55% { transform:scale(1.045) rotate(-1deg); }
+    100% { transform:scale(1); }
+}
+details[open] > :not(summary) { animation:reveal .22s ease-out; }
+.done[aria-pressed=true],.box.active,.copy.copied { animation:stamp .28s ease-out; }
+.copy.copied { background:var(--lime); }
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+    .chapter-art:hover,button:enabled:hover,.hero .button:hover,summary:hover,.palette select:hover { transform:none; }
+}
 </style>
 <script>
 try {
@@ -314,13 +368,37 @@ $('#chapters').innerHTML = lessons.map(([id, title, analogy, points, result, pit
 const articles = [...document.querySelectorAll('.lesson')];
 const sceneryPanels = [...document.querySelectorAll('.scenery')];
 const links = [...$('#toc').querySelectorAll('a')];
+let currentLink = null;
+let readingFrame = 0;
+function updateReadingPosition() {
+    readingFrame = 0;
+    const marker = Math.max(120, window.innerHeight * .24);
+    const index = articles.findIndex(article => {
+        if (article.hidden) return false;
+        const bounds = article.getBoundingClientRect();
+        return bounds.top <= marker && bounds.bottom > marker;
+    });
+    const next = links[index] || null;
+    if (next === currentLink) return;
+    currentLink?.removeAttribute('aria-current');
+    next?.setAttribute('aria-current', 'location');
+    currentLink = next;
+}
+function scheduleReadingPosition() {
+    if (!readingFrame) readingFrame = requestAnimationFrame(updateReadingPosition);
+}
+window.addEventListener('scroll', scheduleReadingPosition, {passive:true});
+window.addEventListener('resize', scheduleReadingPosition);
+window.addEventListener('load', scheduleReadingPosition);
+document.addEventListener('toggle', scheduleReadingPosition, true);
 function renderProgress() {
     $('#progress').max = lessons.length;
     $('#progress').value = completed.size;
     $('#progress-text').textContent = '已学完 ' + completed.size + ' / ' + lessons.length + ' 课';
-    for (const article of articles) {
+    for (const [index, article] of articles.entries()) {
         const button = article.querySelector('.done');
         const done = completed.has(article.id);
+        links[index].classList.toggle('finished', done);
         button.setAttribute('aria-pressed', String(done));
         button.textContent = done ? '已学完 · 点击取消' : '标记学完';
     }
@@ -338,6 +416,7 @@ function filterLessons() {
         if (!article.hidden) matches++;
     });
     $('#no-results').hidden = matches > 0;
+    scheduleReadingPosition();
 }
 $('#search').addEventListener('input', filterLessons);
 window.addEventListener('hashchange', () => {
@@ -359,10 +438,11 @@ $('#chapters').addEventListener('click', async (event) => {
         renderProgress();
         return;
     }
-    const code = article.querySelector('pre code');
+    const code = article.querySelector('.example pre code');
     try {
         await navigator.clipboard.writeText(code.textContent);
         button.textContent = '已复制';
+        button.classList.add('copied');
     } catch {
         const range = document.createRange();
         range.selectNodeContents(code);
@@ -371,7 +451,10 @@ $('#chapters').addEventListener('click', async (event) => {
         selection.addRange(range);
         button.textContent = '已选中，请手动复制';
     }
-    setTimeout(() => { button.textContent = '复制代码'; }, 1800);
+    setTimeout(() => {
+        button.classList.remove('copied');
+        button.textContent = '复制代码';
+    }, 1800);
 });
 
 const values = [5, 2, 7, 4];
