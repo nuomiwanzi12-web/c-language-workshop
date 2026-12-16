@@ -258,6 +258,47 @@ header { border-bottom:1px solid var(--line); }
     html { scroll-padding-top:7rem; }
 }
 @media(max-width:380px) { .brand b { display:none; } #mode::before { display:none; } }
+/* Use the selected palette at three intensities across the page. */
+:root {
+    --wash:color-mix(in srgb, var(--tone) 68%, var(--paper));
+    --fill:color-mix(in srgb, var(--lime) 46%, var(--tone));
+    --marker:color-mix(in srgb, var(--lime) 80%, var(--tone));
+}
+header { background:var(--wash); }
+.hero {
+    background:var(--fill);
+    padding-block:clamp(2rem,5vw,4rem);
+    border-bottom:5px solid var(--marker);
+}
+.hero .button, .hero .button:hover {
+    background:var(--green); color:var(--paper);
+    padding:.55rem 1.2rem; border:0; border-radius:.45rem;
+}
+.hero .button:hover { box-shadow:0 3px 0 var(--paper); }
+.hero-art { padding:.55rem; background:var(--marker); border-radius:49% 51% 50% 46%; }
+.side {
+    background:var(--wash); border:0; padding:1rem;
+    border-radius:.65rem; border-top:4px solid var(--marker);
+}
+.side input { background:var(--paper); }
+#toc a[aria-current] { background:var(--marker); color:var(--ink); }
+.section-title {
+    width:fit-content; max-width:100%;
+    background:linear-gradient(transparent 62%,var(--marker) 62% 94%,transparent 94%);
+}
+.lesson-opening {
+    background:var(--fill); padding:clamp(1rem,2vw,1.5rem);
+    border-radius:.3rem 1.8rem .3rem .3rem;
+}
+.lesson { border-top:0; }
+.topic pre,.codebar,th { background:var(--fill); }
+.topic .margin-note { padding:.65rem 1rem; background:var(--wash); }
+.lesson details { padding:.8rem 1rem; background:var(--tone); border:0; border-radius:.35rem; }
+.lesson details[open],.demo { background:var(--wash); }
+.demo { padding:1.2rem; border:0; border-radius:.5rem; }
+.table-wrap tbody tr:nth-child(even) { background:var(--wash); }
+.table-wrap tbody tr:hover { background:var(--tone); }
+footer { background:var(--fill); }
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
