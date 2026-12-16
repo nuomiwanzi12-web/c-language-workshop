@@ -787,9 +787,27 @@ const excerpts = [
     "看见一只蝴蝶\n飞过废墟",
     "有没有足够回忆能编织成棉被\n有如你臂弯在温暖我的背",
     "我爱 这种简单的感觉",
-    "快乐像一盘hot and spicy 宫保鸡丁"
+    "快乐像一盘hot and spicy 宫保鸡丁",
+    "谁去明天遇见我\n别让今天叫住我啊",
+    "我管不住我不期待\n管不住自己不愉快",
+    "管不住自己\n一想到你\n就惊天 又动地 地想到爱",
+    "Long night daydreams\nSugar and smoke rings",
+    "I’ve been a fool\nBut\nStrawberries and cigarettes\nAlways taste like you",
+    "第一天 我存在\n第一次能飞起来",
+    "爱是腾空的魔幻\n它总是那么灿烂",
+    "月亮代表我的心",
+    "区区三万天",
+    "The more that you say the less I know\nWherever you stray I follow",
+    "I’m begging for you to take my hand\nWreck my plans that’s my man",
+    "Life was a willow and it bend right to your wind",
+    "有没有跳过一段Tango\n有没有听过或有看过",
+    "我的爱\n停泊在\n无风的海",
+    "有点奇怪\n天使带你来\n叫我期待 重新振作起来",
+    "别让自己后悔\n把眼泪收回\n不跟谁 斗苦斗累",
+    "那份爱没时限\n幸福就在我们之间\n感动得 模糊了 视线",
+    "那憧憬的 一转眼\n一瞬间 就能实现\n在有生之年\nMy only girlfriend"
 ];
-const shortLines = ["即使漫游", "我别无所求", "追逐着斑斓", "追逐着幻觉", "追逐着希望", "追逐着沮丧", "月光光", "照地堂", "青春最可爱", "像雨过天晴", "飞过废墟"];
+const shortLines = ["即使漫游", "我别无所求", "追逐着斑斓", "追逐着幻觉", "追逐着希望", "追逐着沮丧", "月光光", "照地堂", "青春最可爱", "像雨过天晴", "飞过废墟", "管不住自己", "一想到你", "区区三万天", "我的爱", "无风的海", "有点奇怪", "天使带你来", "把眼泪收回", "在有生之年"];
 function attachExcerpt(art) {
     const tiny = art.classList.contains('vignette');
     const layer = document.createElement('span');
@@ -821,7 +839,7 @@ function attachExcerpt(art) {
         const preferred = candidates.filter(line =>
             line.length >= Math.min(52, capacity * .36) && (!tiny || line.length <= 5)
         );
-        const pool = preferred.length > 1 ? preferred : candidates;
+        const pool = preferred.length > 1 && Math.random() < .85 ? preferred : candidates;
         const remaining = pool.filter(line => line !== last);
         if (pool.length && !remaining.length) remaining.push(pool[0]);
         while (remaining.length) {
