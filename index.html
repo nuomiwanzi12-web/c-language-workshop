@@ -130,9 +130,6 @@ button:disabled { opacity:.55; cursor:default; }
     #toc a:hover,button:enabled:hover,.palette select:hover { background:var(--lime); }
     button:enabled:hover,.palette select:hover { transform:translateY(-2px); box-shadow:0 3px 0 var(--green); }
     summary:hover { transform:translateX(3px); }
-    .chapter-art { transition:transform .25s ease-out,box-shadow .25s; }
-    .chapter-art:hover { transform:rotate(2deg) translateY(-3px); box-shadow:3px 4px 0 var(--lime); }
-    .topic:hover .vignette { animation:sticker .5s ease-out; }
     .table-wrap tbody tr:hover { background:var(--tone); }
 }
 button:enabled:active,.hero .button:active,#toc a:active { transform:translateY(1px) scale(.98); box-shadow:none; }
@@ -299,6 +296,41 @@ header { background:var(--wash); }
 .table-wrap tbody tr:nth-child(even) { background:var(--wash); }
 .table-wrap tbody tr:hover { background:var(--tone); }
 footer { background:var(--fill); }
+.art-target { cursor:zoom-in; position:relative; touch-action:manipulation; }
+.art-target:focus-visible { outline:3px solid var(--green); outline-offset:5px; }
+.art-target::after {
+    content:"＋"; position:absolute; right:10%; bottom:10%; width:1.8rem; height:1.8rem;
+    display:grid; place-items:center; border-radius:50%; background:var(--paper);
+    color:var(--green); font:bold 1.2rem/1 system-ui; opacity:0; pointer-events:none;
+    transition:opacity .18s;
+}
+.scenery.art-target::after { right:.8rem; bottom:.8rem; }
+.art-target:focus-visible::after { opacity:1; }
+.vignette { pointer-events:auto; }
+@media (hover:hover) and (pointer:fine) {
+    .art-target:hover::after { opacity:1; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .hero-art img,.chapter-art,.scenery::before { transition:transform .38s ease-out, box-shadow .3s; }
+    .hero-art:hover img { transform:translate(var(--shift-x,0px),var(--shift-y,0px)) scale(1.035); }
+    .chapter-art:hover {
+        transform:perspective(36rem) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) scale(1.075);
+        box-shadow:0 6px 15px color-mix(in srgb,var(--green) 18%,transparent);
+    }
+    .scenery:hover::before { transform:translateY(calc(-50% + var(--shift-y,0px))) scale(1.045); }
+    .vignette:hover { animation:sticker .55s ease-out; }
+}
+#art-viewer { padding:0; border:0; border-radius:.7rem; background:var(--paper); color:var(--ink); }
+#art-viewer::backdrop { background:rgb(18 15 27 / .72); }
+#art-viewer[open] { animation:reveal .22s ease-out; }
+#art-viewer form { display:flex; gap:1rem; align-items:center; justify-content:space-between; padding:.6rem .85rem; }
+#art-viewer .art-large {
+    width:min(88vw, 105dvh, 56rem); max-width:none; height:auto; aspect-ratio:3/2;
+    border-radius:0; margin:0; padding:0; cursor:zoom-out; filter:none;
+}
+#art-viewer .chapter-art { width:min(88vw,105dvh,32rem); }
+#art-viewer .art-large img { border-radius:0; transform:none; }
+#art-viewer .scenery::before { transform:translateY(-50%); }
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -319,6 +351,10 @@ try {
 </script>
 </head>
 <body id="top">
+<dialog id="art-viewer" aria-labelledby="art-title">
+    <form method="dialog"><strong id="art-title"></strong><button autofocus>关闭</button></form>
+    <div id="art-preview"></div>
+</dialog>
 <header><div class="bar"><a class="brand" href="#top"><b aria-hidden="true">C</b>C 语言小工坊</a><button class="finder-trigger" type="button" aria-haspopup="dialog">搜索<kbd>Ctrl K</kbd></button><nav aria-label="主导航"><a href="#roadmap">路线图</a><a href="#lessons">课程</a><a href="#compare">速查表</a></nav><label class="palette" for="theme"><span>主题色</span><select id="theme" aria-label="主题色"><option value="sakura">樱花粉</option><option value="indigo">靛青蓝</option><option value="mint">薄荷绿</option><option value="amber">琥珀黄</option><option value="peach">蜜桃橙</option><option value="sky">晴空蓝</option><option value="lavender">薰衣草紫</option><option value="matcha">抹茶绿</option><option value="berry">莓果玫红</option></select></label><button id="mode" type="button">夜间</button></div></header>
 <dialog id="finder" aria-label="搜索知识点">
 <form method="dialog"><input id="query" type="search" aria-label="搜索全部笔记" placeholder="搜知识点或写法，例如 scanf" autofocus><button>关闭</button></form>
@@ -700,6 +736,53 @@ $('#reset').addEventListener('click', () => {
     renderDemo();
 });
 renderDemo();
+const viewer = $('#art-viewer');
+const preview = $('#art-preview');
+const landscapeNames = ['樱花小径','晴日海湾','溪边绣球','山谷花田','春日果园','紫藤花下','林间瀑布','暮色花海'];
+const hoverMotion = window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+function openIllustration(art, title) {
+    const enlarged = art.cloneNode(true);
+    enlarged.classList.remove('art-target');
+    enlarged.classList.add('art-large');
+    for (const attr of ['role','tabindex','aria-label','aria-haspopup']) enlarged.removeAttribute(attr);
+    $('#art-title').textContent = title;
+    preview.replaceChildren(enlarged);
+    viewer.showModal();
+}
+function enableIllustration(art, title) {
+    art.classList.add('art-target');
+    art.removeAttribute('aria-hidden');
+    art.setAttribute('role','button');
+    art.setAttribute('aria-haspopup','dialog');
+    art.setAttribute('aria-label','放大查看 · ' + title);
+    art.tabIndex = 0;
+    art.addEventListener('click', () => openIllustration(art, title));
+    art.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) openIllustration(art, title);
+    });
+    art.addEventListener('pointermove', event => {
+        if (!hoverMotion.matches || event.pointerType === 'touch') return;
+        const rect = art.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        art.style.setProperty('--shift-x', x * 12 + 'px');
+        art.style.setProperty('--shift-y', y * -14 + 'px');
+        art.style.setProperty('--pitch', y * -12 + 'deg');
+        art.style.setProperty('--yaw', x * 14 + 'deg');
+    });
+}
+enableIllustration($('.hero-art'), '窗边的编程时光');
+document.querySelectorAll('.chapter-art').forEach(art => {
+    const heading = art.parentElement.querySelector('h3, h2');
+    enableIllustration(art, heading.textContent);
+});
+sceneryPanels.forEach((art, i) => enableIllustration(art, landscapeNames[i]));
+preview.addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+});
 </script>
 </body>
 </html>
