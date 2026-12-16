@@ -92,26 +92,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,s
     .bar nav { grid-row:2; grid-column:1 / -1; margin-left:0; }
     .palette { grid-row:1; grid-column:2; }
 }
+.topic { isolation:isolate; }
 .vignette {
-    display:flex; align-items:center; justify-content:center; gap:1rem;
-    margin:.15rem auto; width:min(88%, 28rem); pointer-events:none;
+    float:right; width:clamp(2.8rem, 6vw, 3.6rem); aspect-ratio:1;
+    margin:-.4rem -.2rem 0 .65rem; pointer-events:none;
+    background:url("chapter-vignettes.jpg") var(--vx) var(--vy) / 400% 400% no-repeat;
+    filter:brightness(1.085) contrast(1.06);
+    mix-blend-mode:multiply;
+    transform:rotate(var(--tilt));
 }
-.vignette::before,.vignette::after {
-    content:""; height:1px; flex:1;
-    background:linear-gradient(to right,transparent,var(--green)); opacity:.45;
-}
-.vignette::after { transform:scaleX(-1); }
-.vignette span {
-    width:5.5rem; height:5.5rem; position:relative; overflow:hidden;
-    border:1px solid var(--green); border-radius:50%;
-    outline:3px solid var(--tone); box-shadow:0 3px 0 var(--lime);
-}
-.vignette.oval span { width:7rem; background:#fbf8ef; }
-.vignette.oval span::before { inset-inline:11%; }
-.vignette span::before {
-    content:""; position:absolute; inset-inline:0; top:50%; transform:translateY(-50%);
-    aspect-ratio:1; background:url("chapter-vignettes.jpg") var(--vx) var(--vy) / 400% 400% no-repeat;
-}
+.topic pre { clear:both; }
 </style>
 <script>
 try {
@@ -255,13 +245,14 @@ const escapeText = (value) => value.replace(/[&<>]/g, (symbol) =>
 function renderVignette(index) {
     const x = (index % 4) * 100 / 3;
     const y = Math.floor(index / 4) * 100 / 3;
-    const shape = index % 2 ? ' oval' : '';
-    return `<div class="vignette${shape}" aria-hidden="true" style="--vx:${x}%;--vy:${y}%"><span></span></div>`;
+    const tilt = index % 2 ? '6deg' : '-5deg';
+    return `<span class="vignette" aria-hidden="true" style="--vx:${x}%;--vy:${y}%;--tilt:${tilt}"></span>`;
 }
 function renderTopics(topics, chapterIndex) {
     const midpoint = Math.ceil(topics.length / 2);
     return topics.map(([title, syntax, usage, example, mistake], index) =>
         `<section class="topic">
+          ${index === midpoint ? renderVignette(chapterIndex) : ''}
           <h5>${escapeText(title)}</h5>
           <strong>常见使用形式</strong>
           <pre><code>${escapeText(syntax.replaceAll('；', '\n'))}</code></pre>
@@ -270,7 +261,7 @@ function renderTopics(topics, chapterIndex) {
             <dt>跟着例子走一遍</dt><dd>${escapeText(example)}</dd>
             <dt>易错点</dt><dd>${escapeText(mistake)}</dd>
           </dl>
-        </section>${index + 1 === midpoint ? renderVignette(chapterIndex) : ''}`).join('');
+        </section>`).join('');
 }
 function renderChecklist(topics) {
     const rows = topics.map(([title, , , , mistake]) =>
