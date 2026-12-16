@@ -92,6 +92,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,s
     .bar nav { grid-row:2; grid-column:1 / -1; margin-left:0; }
     .palette { grid-row:1; grid-column:2; }
 }
+.vignette {
+    display:flex; align-items:center; justify-content:center; gap:1rem;
+    margin:.15rem auto; width:min(88%, 28rem); pointer-events:none;
+}
+.vignette::before,.vignette::after {
+    content:""; height:1px; flex:1;
+    background:linear-gradient(to right,transparent,var(--green)); opacity:.45;
+}
+.vignette::after { transform:scaleX(-1); }
+.vignette span {
+    width:5.5rem; height:5.5rem; position:relative; overflow:hidden;
+    border:1px solid var(--green); border-radius:50%;
+    outline:3px solid var(--tone); box-shadow:0 3px 0 var(--lime);
+}
+.vignette.oval span { width:7rem; background:#fbf8ef; }
+.vignette.oval span::before { inset-inline:11%; }
+.vignette span::before {
+    content:""; position:absolute; inset-inline:0; top:50%; transform:translateY(-50%);
+    aspect-ratio:1; background:url("chapter-vignettes.jpg") var(--vx) var(--vy) / 400% 400% no-repeat;
+}
 </style>
 <script>
 try {
@@ -232,8 +252,15 @@ themePicker.addEventListener('change', () => {
 });
 const escapeText = (value) => value.replace(/[&<>]/g, (symbol) =>
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[symbol]);
-function renderTopics(topics) {
-    return topics.map(([title, syntax, usage, example, mistake]) =>
+function renderVignette(index) {
+    const x = (index % 4) * 100 / 3;
+    const y = Math.floor(index / 4) * 100 / 3;
+    const shape = index % 2 ? ' oval' : '';
+    return `<div class="vignette${shape}" aria-hidden="true" style="--vx:${x}%;--vy:${y}%"><span></span></div>`;
+}
+function renderTopics(topics, chapterIndex) {
+    const midpoint = Math.ceil(topics.length / 2);
+    return topics.map(([title, syntax, usage, example, mistake], index) =>
         `<section class="topic">
           <h5>${escapeText(title)}</h5>
           <strong>常见使用形式</strong>
@@ -243,7 +270,7 @@ function renderTopics(topics) {
             <dt>跟着例子走一遍</dt><dd>${escapeText(example)}</dd>
             <dt>易错点</dt><dd>${escapeText(mistake)}</dd>
           </dl>
-        </section>`).join('');
+        </section>${index + 1 === midpoint ? renderVignette(chapterIndex) : ''}`).join('');
 }
 function renderChecklist(topics) {
     const rows = topics.map(([title, , , , mistake]) =>
@@ -281,7 +308,7 @@ $('#chapters').innerHTML = lessons.map(([id, title, analogy, points, result, pit
         <span class="chapter-art" style="--art-x:${(chapterIndex % 4) * 100 / 3}%;--art-y:${Math.floor(chapterIndex / 4) * 100 / 3}%" aria-hidden="true"></span>
       </div>
       <h4>知识点详解</h4>
-      <div class="topic-list">${renderTopics(topicDetails[id])}</div>
+      <div class="topic-list">${renderTopics(topicDetails[id], chapterIndex)}</div>
       <div class="example"><div class="codebar"><strong>完整 C 示例</strong><button type="button" class="copy">复制代码</button></div><pre><code>${escapeText(code)}</code></pre></div>
       <h4>一步一步读完整示例</h4>
       <ol>${points.split(/(?<!\|)\|(?!\|)/).map((point) => '<li>' + point + '</li>').join('')}</ol>
