@@ -16,6 +16,11 @@
 :root[data-theme="indigo"] { --green:#3c4688; --dark:#252945; --lime:#d8ddff; --tone:#f0f0ff; }
 :root[data-theme="mint"] { --green:#235b4c; --dark:#1f3631; --lime:#bcead9; --tone:#eaf8f0; }
 :root[data-theme="amber"] { --green:#795024; --dark:#3e2b22; --lime:#ffde9b; --tone:#fff5dc; }
+:root[data-theme="peach"] { --green:#9c472f; --dark:#48271f; --lime:#ffd3ba; --tone:#fff0e6; }
+:root[data-theme="sky"] { --green:#24647f; --dark:#233745; --lime:#bdeaff; --tone:#eaf8ff; }
+:root[data-theme="lavender"] { --green:#694587; --dark:#382745; --lime:#ead0ff; --tone:#f8eeff; }
+:root[data-theme="matcha"] { --green:#505e24; --dark:#30371e; --lime:#dceba9; --tone:#f4f8e4; }
+:root[data-theme="berry"] { --green:#8c295d; --dark:#41223a; --lime:#f7bade; --tone:#ffedf8; }
 body { background:var(--paper); }
 header { background:var(--paper); border-bottom:2px solid var(--ink); }
 .bar { justify-content:initial; }
@@ -44,6 +49,30 @@ header { background:var(--paper); border-bottom:2px solid var(--ink); }
 .hero-art { margin:0; border:2px solid var(--ink); background:var(--panel); padding:.45rem; box-shadow:6px 6px 0 var(--shadow); }
 .hero-art img { display:block; width:100%; aspect-ratio:3 / 2; object-fit:cover; border:1px solid var(--ink); }
 .hero-art figcaption { padding:.28rem .25rem 0; color:var(--muted); font-size:.875rem; }
+.chapter-art {
+    display:block; width:min(100%, 12rem); aspect-ratio:3 / 2; flex:none;
+    border:1px solid var(--ink); border-radius:.35rem;
+    background:var(--tone) url("workshop-chapters.jpg") no-repeat;
+    background-size:400% 400%;
+    background-position:var(--art-x) var(--art-y);
+}
+.lesson-opening,.section-opening { display:flex; align-items:center; justify-content:space-between; gap:.85rem 1.25rem; margin-bottom:1rem; }
+.lesson-opening h3 { margin-top:0; }
+.lesson-opening p,.section-opening p { margin-bottom:0; }
+.scenery {
+    position:relative; overflow:hidden; height:clamp(5rem, 15vw, 9rem); margin:1.1rem 0;
+    border:1px solid var(--line); border-radius:.45rem; background:var(--tone);
+}
+.scenery::before {
+    content:""; position:absolute; inset-inline:0; top:50%; aspect-ratio:3 / 2;
+    transform:translateY(-50%); background-image:var(--scenery-sheet);
+    background-size:200% 200%; background-repeat:no-repeat;
+    background-position:var(--scenery-x) var(--scenery-y);
+}
+@media(max-width:520px) {
+    .lesson-opening,.section-opening { align-items:flex-start; flex-direction:column-reverse; }
+    .chapter-art { width:min(100%, 11rem); }
+}
 .hero-side .terminal { margin-top:1rem; box-shadow:none; border-radius:.4rem; border-color:var(--ink); background:var(--dark); }
 .hero-side .terminal summary { padding:.5rem .8rem; color:var(--lime); font-weight:700; }
 .hero-side .terminal pre { border-top:1px solid var(--line); }
@@ -67,16 +96,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,s
 <script>
 try {
     const savedTheme = localStorage.getItem('c-workshop-theme-v1');
-    if (['sakura', 'indigo', 'mint', 'amber'].includes(savedTheme)) {
+    if (['sakura', 'indigo', 'mint', 'amber', 'peach', 'sky', 'lavender', 'matcha', 'berry'].includes(savedTheme)) {
         document.documentElement.dataset.theme = savedTheme;
     }
 } catch {}
 </script>
 </head>
 <body id="top">
-<header><div class="bar"><a class="brand" href="#top"><b aria-hidden="true">C</b>C 语言小工坊</a><nav aria-label="主导航"><a href="#roadmap">路线图</a><a href="#lessons">课程</a><a href="#compare">速查表</a></nav><label class="palette" for="theme"><span>主题色</span><select id="theme"><option value="sakura">樱花粉</option><option value="indigo">靛青蓝</option><option value="mint">薄荷绿</option><option value="amber">琥珀黄</option></select></label></div></header>
+<header><div class="bar"><a class="brand" href="#top"><b aria-hidden="true">C</b>C 语言小工坊</a><nav aria-label="主导航"><a href="#roadmap">路线图</a><a href="#lessons">课程</a><a href="#compare">速查表</a></nav><label class="palette" for="theme"><span>主题色</span><select id="theme"><option value="sakura">樱花粉</option><option value="indigo">靛青蓝</option><option value="mint">薄荷绿</option><option value="amber">琥珀黄</option><option value="peach">蜜桃橙</option><option value="sky">晴空蓝</option><option value="lavender">薰衣草紫</option><option value="matcha">抹茶绿</option><option value="berry">莓果玫红</option></select></label></div></header>
 <section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><div class="eyebrow">从零开始 · 中文教程</div><h1>把 C 语言<span>一行行学明白。</span></h1><p>没写过代码也可以从这里开始。先看程序做了什么，再搞懂每一行为什么要这样写，最后亲手改一改。</p><a class="button" href="#hello">写第一个程序</a></div><div class="hero-side">
-<figure class="hero-art"><img src="workshop-manga.jpg" width="900" height="600" alt="黑白漫画中，一位戴眼镜的学生坐在电脑前学习，猫咪蹲在书堆上。"></figure>
+<figure class="hero-art"><img src="workshop-color.jpg" width="900" height="600" alt="戴黄色发夹的短发少女坐在窗边的书桌前，面前放着笔记本电脑和手账。"></figure>
 <details class="terminal"><summary>预览第一个程序 · hello.c</summary><pre>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -86,7 +115,7 @@ int main(void) {
 
 /* 屏幕上会显示：Hello, C! */</pre></details></div></div></section>
 <main class="wrap">
-<section id="roadmap"><h2 class="section-title">学习路线图</h2><p class="intro">按顺序学，或者点课程名直接跳转。每课都可以复制示例、做一道自测题，并标记学习进度。</p><div class="table-wrap"><table><thead><tr><th scope="col">阶段</th><th scope="col">要学的知识</th><th scope="col">完成后能做到</th></tr></thead><tbody>
+<section id="roadmap"><div class="section-opening"><div><h2 class="section-title">学习路线图</h2><p class="intro">按顺序学，或者点课程名直接跳转。每课都可以复制示例、做一道自测题，并标记学习进度。</p></div><span class="chapter-art" style="--art-x:66.6667%;--art-y:100%" aria-hidden="true"></span></div><div class="table-wrap"><table><thead><tr><th scope="col">阶段</th><th scope="col">要学的知识</th><th scope="col">完成后能做到</th></tr></thead><tbody>
 <tr><td>起步</td><td><a href="#hello">第一个程序</a>、<a href="#types">变量与类型</a>、<a href="#io">输入输出</a>、<a href="#operators">运算</a></td><td>读一个数字，计算并打印结果</td></tr>
 <tr><td>控制程序</td><td><a href="#branch">分支</a>、<a href="#loops">循环</a>、<a href="#arrays">数组</a>、<a href="#strings">字符串</a></td><td>处理一组数据和一行文字</td></tr>
 <tr><td>拆解程序</td><td><a href="#functions">函数</a>、<a href="#pointers">指针</a>、<a href="#structs">结构体</a></td><td>把代码拆开，并把相关数据放在一起</td></tr>
@@ -95,7 +124,7 @@ int main(void) {
 <div class="study" id="lessons"><aside class="side"><label for="search">搜索知识点</label><input id="search" type="search" placeholder="例如：指针、数组"><p id="progress-text" aria-live="polite"></p><progress id="progress" aria-label="课程进度"></progress><div id="toc" aria-label="课程目录"></div></aside>
 <div><h2 class="section-title">逐课学习</h2><p class="intro">试着先预测输出，再运行示例。对不上时，从第一行开始追踪变量的值。</p><p id="no-results" role="status" hidden>没找到相关课程，试试更短的关键词。</p><div id="chapters"></div>
 <section class="demo" id="array-demo"><h2 class="section-title">动手看数组下标</h2><p>这里有四格数据。每点一次按钮，循环就读下一格，并把它加到总和里。</p><div class="boxes" id="boxes" aria-hidden="true"></div><p id="demo-status" aria-live="polite"></p><button id="step">执行一轮</button> <button id="reset">重新开始</button></section>
-<section id="compare"><h2 class="section-title">易混点与排错速查</h2><div class="table-wrap"><table><thead><tr><th scope="col">容易混淆</th><th scope="col">怎么区分</th><th scope="col">例子</th></tr></thead><tbody>
+<section id="compare"><div class="section-opening"><h2 class="section-title">易混点与排错速查</h2><span class="chapter-art" style="--art-x:100%;--art-y:100%" aria-hidden="true"></span></div><div class="table-wrap"><table><thead><tr><th scope="col">容易混淆</th><th scope="col">怎么区分</th><th scope="col">例子</th></tr></thead><tbody>
 <tr><td><code>=</code> / <code>==</code></td><td>存入值 / 比较是否相等</td><td><code>x = 3;</code> / <code>if (x == 3)</code></td></tr>
 <tr><td><code>5 / 2</code> / <code>5.0 / 2</code></td><td>两边都是整数时舍去小数部分，有浮点操作数时做浮点除法</td><td><code>2</code> / <code>2.5</code></td></tr>
 <tr><td><code>i &lt; n</code> / <code>i &lt;= n</code></td><td>从 0 遍历 n 个元素用前者</td><td>长度 3 的数组只用下标 0、1、2</td></tr>
@@ -236,10 +265,21 @@ try {
 
 $('#toc').innerHTML = lessons.map(([id, title]) =>
     '<a href="#' + id + '">' + title + '</a>').join('');
-$('#chapters').innerHTML = lessons.map(([id, title, analogy, points, result, pitfall, question, answer, code]) =>
+const sceneryAfter = ['hello', 'io', 'branch', 'arrays', 'functions', 'structs', 'files', 'project'];
+function renderScenery(id) {
+    const scene = sceneryAfter.indexOf(id);
+    if (scene === -1) return '';
+    const sheet = scene < 4 ? 'workshop-scenery-a.jpg' : 'workshop-scenery-b.jpg';
+    const x = scene % 2 ? '100%' : '0%';
+    const y = scene % 4 >= 2 ? '100%' : '0%';
+    return `<div class="scenery" aria-hidden="true" style="--scenery-sheet:url('${sheet}');--scenery-x:${x};--scenery-y:${y}"></div>`;
+}
+$('#chapters').innerHTML = lessons.map(([id, title, analogy, points, result, pitfall, question, answer, code], chapterIndex) =>
     `<article class="lesson" id="${id}">
-      <h3>${title}</h3>
-      <p>${analogy}</p>
+      <div class="lesson-opening">
+        <div><h3>${title}</h3><p>${analogy}</p></div>
+        <span class="chapter-art" style="--art-x:${(chapterIndex % 4) * 100 / 3}%;--art-y:${Math.floor(chapterIndex / 4) * 100 / 3}%" aria-hidden="true"></span>
+      </div>
       <h4>知识点详解</h4>
       <div class="topic-list">${renderTopics(topicDetails[id])}</div>
       <div class="example"><div class="codebar"><strong>完整 C 示例</strong><button type="button" class="copy">复制代码</button></div><pre><code>${escapeText(code)}</code></pre></div>
@@ -251,9 +291,10 @@ $('#chapters').innerHTML = lessons.map(([id, title, analogy, points, result, pit
       <h4>自测</h4><p>${question}</p>
       <details><summary>查看答案</summary><p>${answer}</p></details>
       <button type="button" class="done" aria-pressed="false">标记学完</button>
-    </article>`).join('');
+    </article>${renderScenery(id)}`).join('');
 
 const articles = [...document.querySelectorAll('.lesson')];
+const sceneryPanels = [...document.querySelectorAll('.scenery')];
 const links = [...$('#toc').querySelectorAll('a')];
 function renderProgress() {
     $('#progress').max = lessons.length;
@@ -270,6 +311,7 @@ renderProgress();
 
 function filterLessons() {
     const terms = $('#search').value.trim().toLowerCase().split(/\s+/);
+    for (const panel of sceneryPanels) panel.hidden = Boolean(terms[0]);
     let matches = 0;
     articles.forEach((article, index) => {
         const text = article.textContent.toLowerCase();
