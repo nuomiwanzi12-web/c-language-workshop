@@ -331,6 +331,27 @@ footer { background:var(--fill); }
 #art-viewer .chapter-art { width:min(88vw,105dvh,32rem); }
 #art-viewer .art-large img { border-radius:0; transform:none; }
 #art-viewer .scenery::before { transform:translateY(-50%); }
+/* Text stays still while the artwork moves beneath it. */
+.art-target::after { display:none; }
+.art-target,.vignette { position:relative; isolation:isolate; }
+.hero-art { overflow:hidden; }
+.quote-layer {
+    position:absolute; inset:0; z-index:1; display:grid; place-items:center;
+    border-radius:inherit; background:rgb(95 95 95 / 20%); opacity:0;
+    transition:opacity .22s ease; pointer-events:none; overflow:hidden;
+}
+.quote-layer > span {
+    white-space:pre-line; overflow-wrap:anywhere; text-align:center; text-wrap:balance;
+    color:#fff; font-family:"Songti SC",SimSun,serif; font-weight:700;
+    text-shadow:0 1px 3px #17151b,0 0 5px #17151b,0 0 2px #17151b;
+}
+.quote-layer.visible { opacity:1; }
+.vignette { border-radius:44%; }
+.vignette:has(.visible),[data-mode="dark"] .vignette:has(.visible) {
+    filter:none; mix-blend-mode:normal; transform:none; animation:none;
+}
+.vignette .quote-layer > span { font-family:system-ui,sans-serif; }
+#art-viewer .quote-layer { border-radius:0; }
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -664,7 +685,7 @@ function filterLessons() {
     for (const panel of sceneryPanels) panel.hidden = Boolean(terms[0]);
     let matches = 0;
     articles.forEach((article, index) => {
-        const text = article.textContent.toLowerCase();
+        const text = lessons[index].concat(topicDetails[article.id].flat()).join(' ').toLowerCase();
         article.hidden = !terms.every((term) => text.includes(term));
         links[index].hidden = article.hidden;
         if (!article.hidden) matches++;
@@ -736,20 +757,116 @@ $('#reset').addEventListener('click', () => {
     renderDemo();
 });
 renderDemo();
+const excerpts = [
+    "人往往是需要一定外来束缚的，束缚有时是轨迹、是路引，自由太过，意味着他得自己在毫无头绪的“荒野”里开出一条路来，纯白的雪看多了会雪盲，纯白的前路会让人心盲，得有极坚韧的心志，挨过极大的自我消耗，才能不被“自由”压死。",
+    "心有一隅，房子大的烦恼就只能挤在一隅中，心有四方天地，山大的烦恼也不过是沧海一粟。",
+    "停云霭霭，时雨濛濛；八表同昏，平陆成江。",
+    "每个人心里都有自私，怨恨，阴暗，不平，无法消解的执念，难以言说的愤懑。若灵魂曝光于天日，这世上没有人是圣人，但并不影响我们做一个好人",
+    "父母是我们人生最初的锚，但不是每一条锚链都那么坚不可摧。如果不幸把锚丢了，即便是狂风怒海也要立刻孤身启航，这是没有办法的事情。",
+    "你的名字永刻地底，\n我的灵魂向死而生。",
+    "不要温和地走进那个良夜",
+    "我怎么能够把你来比作夏天？\n你不独比它可爱也比它温婉。",
+    "狂风把五月宠爱的嫩蕊作践，\n夏天出赁的期限又未免太短。",
+    "但是你的长夏永远不会凋落，\n也不会损失你这皎洁的红芳",
+    "或死神夸口你在他影里漂泊，\n当你在不朽的诗里与时同长。",
+    "全世界的水都会重逢\n北冰洋与尼罗河会在湿云中交融\n这古老美丽的比喻让此刻变神圣",
+    "即使漫游\n每一条路也都会带我们归家",
+    "我别无所求\n只想被阳光晒透",
+    "世界越来越美了。我独自一人，却很自在。我别无所求，只想被阳光晒透。我渴望成熟。准备好死去，准备好重生。",
+    "荒谬当道，爱拯救之。",
+    "我对你有无限的耐心，无限的爱，以及无法遏制的欲望。",
+    "世界的绮丽 在我们眼前展开",
+    "可能性是无限\n眼睛是万花筒",
+    "追逐着斑斓\n追逐着幻觉\n追逐着希望\n追逐着沮丧",
+    "月光光\n照地堂",
+    "哗啦啦啦啦啦天在下雨\n哗啦啦啦啦啦云在哭泣\n哗啦啦啦啦啦滴入我的心",
+    "春风一吹想起谁\n我上一次流泪又几岁",
+    "树叶 又要撒落了\n花儿就快要复活了",
+    "花开当折直须摘\n青春最可爱",
+    "每次一想到你\n像雨过天晴",
+    "看见一只蝴蝶\n飞过废墟",
+    "有没有足够回忆能编织成棉被\n有如你臂弯在温暖我的背",
+    "我爱 这种简单的感觉",
+    "快乐像一盘hot and spicy 宫保鸡丁"
+];
+const shortLines = ["即使漫游", "我别无所求", "追逐着斑斓", "追逐着幻觉", "追逐着希望", "追逐着沮丧", "月光光", "照地堂", "青春最可爱", "像雨过天晴", "飞过废墟"];
+function attachExcerpt(art) {
+    const tiny = art.classList.contains('vignette');
+    const layer = document.createElement('span');
+    const words = document.createElement('span');
+    layer.className = 'quote-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.append(words);
+    art.append(layer);
+    let last = '';
+    function show() {
+        if (layer.classList.contains('visible')) return;
+        const width = art.clientWidth;
+        const height = art.clientHeight;
+        if (!width || !height) return;
+        const rounded = !art.classList.contains('art-large') && !art.classList.contains('scenery');
+        const room = width * (tiny ? .89 : rounded ? .77 : .86);
+        const limit = height * (tiny ? .84 : rounded ? .64 : .8);
+        const size = tiny ? 12 : Math.max(14, Math.min(20, Math.floor(width / 19)));
+        const leading = tiny ? 1.12 : 1.55;
+        words.style.width = room + 'px';
+        words.style.fontSize = size + 'px';
+        words.style.lineHeight = leading;
+        const rows = Math.max(1, Math.floor(limit / (size * leading)));
+        const columns = Math.max(1, Math.floor(room / size));
+        const capacity = rows * columns;
+        const candidates = (tiny ? shortLines : excerpts).filter(line =>
+            line.split('\n').reduce((sum, part) => sum + Math.ceil(part.length / columns), 0) <= rows
+        );
+        const preferred = candidates.filter(line =>
+            line.length >= Math.min(52, capacity * .36) && (!tiny || line.length <= 5)
+        );
+        const pool = preferred.length > 1 ? preferred : candidates;
+        const remaining = pool.filter(line => line !== last);
+        if (pool.length && !remaining.length) remaining.push(pool[0]);
+        while (remaining.length) {
+            const index = Math.floor(Math.random() * remaining.length);
+            words.textContent = remaining.splice(index, 1)[0];
+            if (words.scrollHeight <= limit && words.scrollWidth <= Math.ceil(room)) break;
+        }
+        if (!pool.length || words.scrollHeight > limit || words.scrollWidth > Math.ceil(room)) {
+            words.textContent = shortLines.filter(line => line.length === 3 && line !== last)[0];
+        }
+        last = words.textContent;
+        layer.classList.add('visible');
+    }
+    function hide() { layer.classList.remove('visible'); }
+    art.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'touch') show();
+    });
+    art.addEventListener('pointerleave', hide);
+    art.addEventListener('focus', () => { if (art.matches(':focus-visible')) show(); });
+    art.addEventListener('blur', hide);
+    art.addEventListener('pointercancel', hide);
+    if (tiny) art.addEventListener('click', () => {
+        if (layer.classList.contains('visible')) hide();
+        else show();
+    });
+}
+document.querySelectorAll('.vignette').forEach(attachExcerpt);
 const viewer = $('#art-viewer');
 const preview = $('#art-preview');
 const landscapeNames = ['樱花小径','晴日海湾','溪边绣球','山谷花田','春日果园','紫藤花下','林间瀑布','暮色花海'];
 const hoverMotion = window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
 function openIllustration(art, title) {
     const enlarged = art.cloneNode(true);
+    enlarged.querySelector('.quote-layer')?.remove();
     enlarged.classList.remove('art-target');
     enlarged.classList.add('art-large');
     for (const attr of ['role','tabindex','aria-label','aria-haspopup']) enlarged.removeAttribute(attr);
     $('#art-title').textContent = title;
     preview.replaceChildren(enlarged);
+    enlarged.style.position = "relative";
+    attachExcerpt(enlarged);
     viewer.showModal();
 }
 function enableIllustration(art, title) {
+    attachExcerpt(art);
     art.classList.add('art-target');
     art.removeAttribute('aria-hidden');
     art.setAttribute('role','button');
