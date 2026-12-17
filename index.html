@@ -440,6 +440,18 @@ footer { background:var(--fill); }
   .topic pre:hover{border-radius:.8rem 1.6rem .8rem 1.6rem}
  }
 }
+#review{background:var(--wash);border-radius:2.6rem 1rem 2rem 1rem;padding:clamp(1rem,3vw,2rem);margin:2rem 0}
+#review h2{margin:0}
+#review-count{color:var(--muted);margin:.6rem 0}
+#review-list{max-height:56vh;overflow:auto;scrollbar-color:var(--marker) transparent}
+#review-list h3{font-size:1rem;color:var(--green);margin:1rem 0 .4rem}
+#review-list a{display:block;padding:.85rem 1rem;border-radius:1.25rem .55rem 1.25rem .55rem;background:var(--paper);color:var(--ink);text-decoration:none;margin:.45rem .2rem;overflow-wrap:anywhere;transition:background .2s}
+#review-list a:is(:hover,:focus-visible){background:var(--fill)}
+#review-list strong{display:block;color:var(--green);margin-bottom:.25rem}
+#review-list span{display:block;font-size:.94rem}
+.pitfall:target{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:840px){.bar nav{gap:.5rem;font-size:.88rem}}
+@media(max-width:390px){.bar nav{gap:.35rem;font-size:.8rem}}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -464,7 +476,7 @@ try {
     <form method="dialog"><strong id="art-title"></strong><button autofocus>关闭</button></form>
     <div id="art-preview"></div>
 </dialog>
-<header><div class="bar"><a class="brand" href="#top"><b aria-hidden="true">C</b>C 语言小工坊</a><button class="finder-trigger" type="button" aria-haspopup="dialog">搜索<kbd>Ctrl K</kbd></button><nav aria-label="主导航"><a href="#roadmap">路线图</a><a href="#lessons">课程</a><a href="#compare">速查表</a></nav><label class="palette" for="theme"><span>主题色</span><select id="theme" aria-label="主题色"><option value="sakura">樱花粉</option><option value="indigo">靛青蓝</option><option value="mint">薄荷绿</option><option value="amber">琥珀黄</option><option value="peach">蜜桃橙</option><option value="sky">晴空蓝</option><option value="lavender">薰衣草紫</option><option value="matcha">抹茶绿</option><option value="berry">莓果玫红</option></select></label><button id="mode" type="button">夜间</button></div></header>
+<header><div class="bar"><a class="brand" href="#top"><b aria-hidden="true">C</b>C 语言小工坊</a><button class="finder-trigger" type="button" aria-haspopup="dialog">搜索<kbd>Ctrl K</kbd></button><nav aria-label="主导航"><a href="#roadmap">路线图</a><a href="#lessons">课程</a><a href="#review">重点</a><a href="#compare">速查表</a></nav><label class="palette" for="theme"><span>主题色</span><select id="theme" aria-label="主题色"><option value="sakura">樱花粉</option><option value="indigo">靛青蓝</option><option value="mint">薄荷绿</option><option value="amber">琥珀黄</option><option value="peach">蜜桃橙</option><option value="sky">晴空蓝</option><option value="lavender">薰衣草紫</option><option value="matcha">抹茶绿</option><option value="berry">莓果玫红</option></select></label><button id="mode" type="button">夜间</button></div></header>
 <dialog id="finder" aria-label="搜索知识点">
 <form method="dialog"><input id="query" type="search" aria-label="搜索全部笔记" placeholder="搜知识点或写法，例如 scanf" autofocus><button>关闭</button></form>
 <div id="matches"></div></dialog>
@@ -489,6 +501,11 @@ int main(void) {
 <tr><td>拆解程序</td><td><a href="#functions">函数</a>、<a href="#pointers">指针</a>、<a href="#structs">结构体</a></td><td>把代码拆开，并把相关数据放在一起</td></tr>
 <tr><td>管理数据</td><td><a href="#memory">动态内存</a>、<a href="#files">文件</a>、<a href="#project">分数统计小项目</a></td><td>分配、处理并保存数据</td></tr>
 </tbody></table></div></section>
+<section id="review" aria-labelledby="review-title">
+<h2 class="section-title" id="review-title">重点复习</h2>
+<p id="review-count" aria-live="polite"></p>
+<div id="review-list"></div>
+</section>
 <div class="study" id="lessons"><aside class="side"><label for="search">搜索知识点</label><input id="search" type="search" placeholder="例如：指针、数组"><p id="progress-text" aria-live="polite"></p><progress id="progress" aria-label="课程进度"></progress><div id="toc" aria-label="课程目录"></div></aside>
 <div><h2 class="section-title">逐课学习</h2><p class="intro">试着先预测输出，再运行示例。对不上时，从第一行开始追踪变量的值。</p><p id="no-results" role="status" hidden>没找到相关课程，试试更短的关键词。</p><div id="chapters"></div>
 <section class="demo" id="array-demo"><h2 class="section-title">动手看数组下标</h2><p>这里有四格数据。每点一次按钮，循环就读下一格，并把它加到总和里。</p><div class="boxes" id="boxes" aria-hidden="true"></div><p id="demo-status" aria-live="polite"></p><button id="step">执行一轮</button> <button id="reset">重新开始</button></section>
@@ -975,9 +992,11 @@ const guides = {
     ]
   ]
 };
+const markedNotes=new Set();
 function noteHead(title,id){
     let on=false;
     try{on=localStorage.getItem('c-note-'+id)==='true'}catch{}
+    if(on) markedNotes.add(id);
     return `<div class="note-head"><strong>${title}</strong><button type="button" class="star-note" data-note="${id}" aria-pressed="${on}">${on?'★ 已标记':'☆ 标重点'}</button></div>`;
 }
 function renderTopics(topics, chapterIndex) {
@@ -1042,13 +1061,40 @@ $('#chapters').innerHTML = lessons.map(([id, title, analogy, points, result, pit
       <h4>一步一步读完整示例</h4>
       <ol>${points.split(/(?<!\|)\|(?!\|)/).map((point) => '<li>' + point + '</li>').join('')}</ol>
       <p>${result}</p>
-      <div class="pitfall">${noteHead('本章提醒',id)}${pitfall}</div>
+      <div class="pitfall" id="${id}-reminder">${noteHead('本章提醒',id)}${pitfall}</div>
       ${renderChecklist(topicDetails[id])}
       <h4>自测</h4><p>${question}</p>
       <details><summary>查看答案</summary><p>${answer}</p></details>
       <button type="button" class="done" aria-pressed="false">标记学完</button>
     </article>${renderScenery(id)}`).join('');
 
+function renderReview(){
+    const blocks=[];
+    for(const [id,title,,,,pitfall] of lessons){
+        const items=[];
+        function add(target,label,lines){
+            items.push(`<a href="#${target}"><strong>${escapeText(label)} →</strong>${lines.map(line=>'<span>'+escapeText(line)+'</span>').join('')}</a>`);
+        }
+        topicDetails[id].forEach(([name,,,,mistake],i)=>{
+            const key=id+'-'+(i+1);
+            if(markedNotes.has(key))add(key,name,[mistake,guides[id][i][1]]);
+        });
+        if(markedNotes.has(id))add(id+'-reminder','本章提醒',[pitfall]);
+        if(items.length)blocks.push('<h3>'+escapeText(title)+'</h3>'+items.join(''));
+    }
+    $('#review-count').textContent=markedNotes.size
+        ? `已标记 ${markedNotes.size} 条，涉及 ${blocks.length} 章。点击任意一条回到原文，点「★ 已标记」可取消。`
+        : '在易错点或本章提醒旁点「☆ 标重点」，这里就会按章节汇总你的笔记。';
+    $('#review-list').innerHTML=blocks.join('');
+}
+renderReview();
+$('#review-list').addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if(link && document.getElementById(link.hash.slice(1))?.closest('.lesson')?.hidden){
+        $('#search').value='';
+        filterLessons();
+    }
+});
 const finder = $('#finder');
 const query = $('#query');
 const matches = $('#matches');
@@ -1174,6 +1220,8 @@ $('#chapters').addEventListener('click', async (event) => {
         button.setAttribute('aria-pressed',String(on));
         button.textContent=on?'★ 已标记':'☆ 标重点';
         button.closest('.margin-note,.pitfall').classList.toggle('starred',on);
+        if(on)markedNotes.add(button.dataset.note);else markedNotes.delete(button.dataset.note);
+        renderReview();
         try{localStorage.setItem('c-note-'+button.dataset.note,String(on))}catch{}
         return;
     }
