@@ -403,6 +403,43 @@ footer { background:var(--fill); }
  .lesson-opening::before{transition:transform .32s ease}
  .lesson .lesson-opening:hover::before{transform:rotate(0deg) translateY(-3px)}
 }
+:root{--rim:color-mix(in srgb,var(--green) 32%,transparent);--lift:color-mix(in srgb,var(--green) 12%,transparent)}
+.topic .snippet-head,.note-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.snippet-head button,.note-head button{font-size:.82rem;padding:.35rem .8rem;border:1px solid var(--rim);background:var(--paper);color:var(--green)}
+.topic .margin-note.starred,.lesson .pitfall.starred{box-shadow:inset 0 0 0 2px var(--green);background-color:var(--fill);color:var(--ink)}
+.starred .note-head button{color:var(--paper);background:var(--green)}
+.pitfall .note-head{margin-bottom:.45rem}
+:is(.side,.demo,.lesson-opening,.margin-note,.pitfall,.example,.terminal,.table-wrap,.lesson details,.topic pre,.box,.palette,dialog):focus-within{
+ box-shadow:0 0 0 2px var(--rim),0 6px 18px var(--lift)
+}
+:is(input,select,button,summary,a):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.topic:focus-within h5::before,.section-title:hover::before{inset-block-start:35%}
+@media(hover:hover){
+ :is(.side,.demo,.lesson-opening,.margin-note,.pitfall,.example,.hero-side .terminal,.table-wrap,.lesson details,.topic pre,.box,dialog):hover{
+  box-shadow:0 0 0 1px var(--rim),0 6px 18px var(--lift)
+ }
+ .topic:hover h5::before{inset-block-start:30%}
+ .topic .guide-list li:hover,.lesson>ol li:hover{background-color:var(--lift);border-radius:.65em}
+ .table-wrap tbody tr:hover td{background:var(--fill)}
+ .table-wrap tbody td:hover{box-shadow:inset 0 -3px var(--rim)}
+ .topic pre:hover,.box:not(.active):hover{background-color:var(--marker)}
+ .lesson-opening:hover h3,.demo:hover h3{color:var(--green)}
+ .example:hover .codebar{background:var(--marker)}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(.side,.demo,.lesson-opening,.margin-note,.pitfall,.example,.hero-side .terminal,.table-wrap,.lesson details,.topic pre,.box,dialog,.codebar,td,.guide-list li,.lesson>ol li){
+  transition:box-shadow .24s,background-color .24s,border-radius .3s,translate .24s,rotate .24s
+ }
+ .topic h5::before,.section-title::before{transition:inset-block-start .28s}
+ .lesson details[open]>:not(summary),.terminal[open] pre{animation:unfold-note .24s ease-out}
+ @keyframes unfold-note{from{opacity:.35;translate:0 -5px}}
+ @media(hover:hover){
+  .box:hover{translate:0 -4px;rotate:-3deg}
+  .box:nth-child(even):hover{rotate:3deg}
+  .topic .margin-note:hover,.pitfall:hover{border-radius:2rem 1rem 2rem 1rem}
+  .topic pre:hover{border-radius:.8rem 1.6rem .8rem 1.6rem}
+ }
+}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -938,6 +975,11 @@ const guides = {
     ]
   ]
 };
+function noteHead(title,id){
+    let on=false;
+    try{on=localStorage.getItem('c-note-'+id)==='true'}catch{}
+    return `<div class="note-head"><strong>${title}</strong><button type="button" class="star-note" data-note="${id}" aria-pressed="${on}">${on?'★ 已标记':'☆ 标重点'}</button></div>`;
+}
 function renderTopics(topics, chapterIndex) {
     const notes = guides[lessons[chapterIndex][0]];
     const midpoint = Math.ceil(topics.length / 2);
@@ -946,12 +988,12 @@ function renderTopics(topics, chapterIndex) {
           ${index === midpoint ? renderVignette(chapterIndex) : ''}
           <h5>${escapeText(title)}</h5>
           <p>${escapeText(usage)}</p>
-          <strong class="guide-label">常见使用形式</strong>
+          <div class="guide-label snippet-head"><strong>常见使用形式</strong><button type="button" class="snippet" aria-live="polite">复制写法</button></div>
           <pre><code>${escapeText(syntax.replaceAll('；', '\n'))}</code></pre>
           <strong class="guide-label">一步步理解</strong>
           <ol class="guide-list">${notes[index][0].split(/(?<=。)/).filter(Boolean).map(step=>'<li>'+escapeText(step)+'</li>').join('')}</ol>
           <p><strong>举个例子　</strong>${escapeText(example)}</p>
-          <div class="margin-note"><strong>易错点与注意事项</strong>
+          <div class="margin-note">${noteHead('易错点与注意事项', lessons[chapterIndex][0]+'-'+(index+1))}
             <ul class="guide-list"><li>${escapeText(mistake)}</li><li>${escapeText(notes[index][1])}</li></ul>
           </div>
           <details class="quick-test"><summary>想一想　${escapeText(notes[index][2])}</summary>
@@ -1000,7 +1042,7 @@ $('#chapters').innerHTML = lessons.map(([id, title, analogy, points, result, pit
       <h4>一步一步读完整示例</h4>
       <ol>${points.split(/(?<!\|)\|(?!\|)/).map((point) => '<li>' + point + '</li>').join('')}</ol>
       <p>${result}</p>
-      <p class="pitfall"><strong>本章提醒</strong>　${pitfall}</p>
+      <div class="pitfall">${noteHead('本章提醒',id)}${pitfall}</div>
       ${renderChecklist(topicDetails[id])}
       <h4>自测</h4><p>${question}</p>
       <details><summary>查看答案</summary><p>${answer}</p></details>
@@ -1127,7 +1169,17 @@ $('#chapters').addEventListener('click', async (event) => {
         renderProgress();
         return;
     }
-    const code = article.querySelector('.example pre code');
+    if(button.classList.contains('star-note')){
+        const on = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed',String(on));
+        button.textContent=on?'★ 已标记':'☆ 标重点';
+        button.closest('.margin-note,.pitfall').classList.toggle('starred',on);
+        try{localStorage.setItem('c-note-'+button.dataset.note,String(on))}catch{}
+        return;
+    }
+    const snippet = button.classList.contains('snippet');
+    if(!snippet && !button.classList.contains('copy')) return;
+    const code = snippet ? button.closest('.topic').querySelector('pre code') : article.querySelector('.example pre code');
     try {
         await navigator.clipboard.writeText(code.textContent);
         button.textContent = '已复制';
@@ -1142,7 +1194,7 @@ $('#chapters').addEventListener('click', async (event) => {
     }
     setTimeout(() => {
         button.classList.remove('copied');
-        button.textContent = '复制代码';
+        button.textContent = snippet?'复制写法':'复制代码';
     }, 1800);
 });
 
@@ -1329,6 +1381,13 @@ document.querySelectorAll('.chapter-art').forEach(art => {
 });
 sceneryPanels.forEach((art, i) => enableIllustration(art, landscapeNames[i]));
 preview.addEventListener('click', () => viewer.close());
+document.querySelectorAll('.star-note[aria-pressed="true"]').forEach(b=>b.closest('.margin-note,.pitfall').classList.add('starred'));
+document.addEventListener('pointerdown',e=>{
+    if(e.button!==0 || e.target.closest('.art-target,.vignette') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const panel=e.target.closest('.topic pre,.example,.lesson-opening,.side,.demo,.box,.margin-note,.pitfall,.table-wrap,details,dialog');
+    if(!panel || !panel.animate)return;
+    panel.animate([{outline:'2px solid var(--green)',outlineOffset:'0px'},{outline:'2px solid transparent',outlineOffset:'5px'}],{duration:420,easing:'ease-out'});
+},{passive:true});
 viewer.addEventListener('click', event => {
     if (event.target === viewer) viewer.close();
 });
