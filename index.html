@@ -359,6 +359,50 @@ footer { background:var(--fill); }
 .topic .quick-test{margin-top:1.2rem;overflow-wrap:anywhere}
 .quick-test summary{line-height:1.8}
 .topic pre code{white-space:pre}
+/* 手账纸页与水波边 */
+.hero{position:relative;border:0;margin-bottom:1.6rem}
+.hero::after,.lesson-opening::after{
+ content:"";position:absolute;pointer-events:none;inset:auto 0 -13px;height:14px;
+ background:radial-gradient(ellipse 51% 100% at 50% 0,var(--fill) 94%,transparent 100%) center top/54px 14px repeat-x
+}
+.hero .button,.hero .button:hover,.side input,#toc a,button,.palette select{border-radius:2em}
+.side{border:0;border-radius:2.4rem 1rem 2.8rem 1.1rem;padding:1.4rem 1rem}
+#toc a[aria-current]{border-radius:1.6em .7em 1.6em .7em;box-shadow:none}
+.section-title,.topic h5{position:relative;isolation:isolate;background:none;width:fit-content;max-width:100%}
+.section-title::before,.topic h5::before{
+ content:"";position:absolute;inset:62% -4px 1%;z-index:-1;background:var(--marker);
+ border-radius:65% 24% 53% 32%;transform:rotate(-1deg);pointer-events:none
+}
+.lesson-opening{
+ position:relative;isolation:isolate;margin-block:1rem 2rem;border-radius:3.3rem 1.3rem 2.5rem 1.4rem;
+ padding:clamp(1.4rem,4vw,2.5rem);
+ background:radial-gradient(circle at 87% 42%,var(--marker) 0 15%,transparent 15.3%),var(--fill)
+}
+.lesson:nth-of-type(even) .lesson-opening{border-radius:1.3rem 3.3rem 1.4rem 2.5rem}
+.lesson-opening::after{inset:auto 2.6rem -9px;height:10px;background-size:36px 10px}
+.lesson-opening::before{
+ content:"";position:absolute;top:-.55rem;left:9%;width:5rem;height:1.3rem;transform:rotate(-6deg);
+ background:repeating-linear-gradient(115deg,var(--marker) 0 6px,var(--tone) 6px 10px);
+ opacity:.88;pointer-events:none
+}
+.lesson:nth-of-type(even) .lesson-opening::before{left:22%;transform:rotate(4deg)}
+.topic pre,.hero-side .terminal pre{border-radius:1.4rem .8rem 1.6rem .8rem;padding:1rem 1.25rem}
+.topic:nth-child(even) pre{border-radius:.8rem 1.6rem .8rem 1.4rem}
+.topic .margin-note,.pitfall{
+ position:relative;border:0;border-radius:1rem 2.1rem 1.6rem 2rem;padding:1.15rem 1.35rem;
+ background:radial-gradient(circle,var(--marker) 2px,transparent 2.5px) 0 0/12px 12px repeat-x,var(--wash)
+}
+.lesson details{border-radius:1.6rem 1.6rem 1.6rem .45rem;padding:.9rem 1.3rem}
+.lesson details[open]{border-radius:1.4rem .7rem 2rem 1.4rem}
+.demo,.example,.table-wrap,.scenery{border-radius:1.8rem .9rem 2rem 1rem}
+.example{overflow:hidden}
+.box{border-radius:42% 48% 40% 50%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .lesson details,#toc a{transition:background-color .24s,border-radius .28s}
+ .lesson details:not([open]):hover,#toc a:hover{background:var(--fill);border-radius:.6rem 1.6rem 1rem 1.6rem}
+ .lesson-opening::before{transition:transform .32s ease}
+ .lesson .lesson-opening:hover::before{transform:rotate(0deg) translateY(-3px)}
+}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
