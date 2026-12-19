@@ -452,6 +452,19 @@ footer { background:var(--fill); }
 .pitfall:target{outline:2px solid var(--green);outline-offset:3px}
 @media(max-width:840px){.bar nav{gap:.5rem;font-size:.88rem}}
 @media(max-width:390px){.bar nav{gap:.35rem;font-size:.8rem}}
+#exam{margin-block:2rem}
+#exam-list{display:grid;gap:.8rem}
+.exam-card{background:var(--wash);border-radius:1.6rem .8rem 1.5rem .7rem;min-width:0;padding:.95rem 1.15rem;overflow-wrap:anywhere}
+.exam-card>summary{font-weight:700;cursor:pointer}
+.exam-card small{display:block;color:var(--muted);font-weight:400;margin-top:.4rem}
+.exam-card[open],.exam-card:hover{box-shadow:0 0 0 2px var(--rim)}
+.exam-card pre{background:var(--dark);color:#fff;padding:1em;overflow:auto;border-radius:1rem;white-space:pre}
+.exam-card details{margin:1rem 0;padding:.8rem;background:var(--paper);border-radius:1rem}
+.exam-tag,.exam-link{display:inline-block;padding:.25em .8em;border-radius:2em;background:var(--fill);color:var(--green);font-size:.86rem;font-weight:700;margin:.25rem .6rem .25rem 0;text-decoration:none}
+.exam-hot{background:var(--green);color:var(--paper)}
+.exam-link:hover{text-decoration:underline}
+#exam-list .exam-card[hidden]{display:none}
+#exam label{display:inline-block;margin-bottom:1rem}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -484,7 +497,7 @@ try {
 <div class="eyebrow">C17　/　14 章　·　54 个知识点</div>
 <h1><span>C</span> 语言笔记</h1>
 <p>为什么 5 除以 2 得到的是 2？为什么数组要从 0 开始数？<br>这里收着学 C 时容易卡住的问题和可以亲手试的小程序。</p>
-<a class="button" href="#hello">从第一行代码读起</a></div><div class="hero-side">
+<a class="button" href="#hello">从第一行代码读起</a>　<a href="#exam">历年考点 →</a></div><div class="hero-side">
 <figure class="hero-art"><img src="workshop-color.jpg" width="900" height="600" alt="戴黄色发夹的短发少女坐在窗边的书桌前，面前放着笔记本电脑和手账。"></figure>
 <details class="terminal"><summary>预览第一个程序 · hello.c</summary><pre>#include &lt;stdio.h&gt;
 
@@ -501,6 +514,19 @@ int main(void) {
 <tr><td>拆解程序</td><td><a href="#functions">函数</a>、<a href="#pointers">指针</a>、<a href="#structs">结构体</a></td><td>把代码拆开，并把相关数据放在一起</td></tr>
 <tr><td>管理数据</td><td><a href="#memory">动态内存</a>、<a href="#files">文件</a>、<a href="#project">分数统计小项目</a></td><td>分配、处理并保存数据</td></tr>
 </tbody></table></div></section>
+<section id="exam" aria-labelledby="exam-title">
+<h2 class="section-title" id="exam-title">历年考点 · 2022–2025</h2>
+<p>按四套 12 月试卷的题型归类。同类考法出现至少三年，或连续两年构成整道 25 分大题，标为「◆ 特别重要」。年份简写如 24 Q3 表示 2024 年第 3 题。频次仅供安排复习顺序。</p>
+<details class="exam-card"><summary>按年份看四道大题</summary>
+<div class="table-wrap"><table><thead><tr><th>年份</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr></thead><tbody>
+<tr><th>2022</th><td>输出、周长、进制、乘法表</td><td>双进制回文与求和</td><td>字符频次、指针、宏</td><td>奇数筛选与降序</td></tr>
+<tr><th>2023</th><td>单位换算、纠错、三维距离</td><td>数位和与最大值</td><td>电流数组与升序</td><td>单词逆序与指针交换</td></tr>
+<tr><th>2024</th><td>循环、数字转英文、动态统计</td><td>空语句与区间筛选</td><td>功率、异常下标、关联排序</td><td>读文件建链表、逆序与查找</td></tr>
+<tr><th>2025</th><td>阶乘与指数级数</td><td>限长字符输入、掩码回显与分类</td><td>结构体、位标志、字符串存储</td><td>链表写文件与检索</td></tr>
+</tbody></table></div></details>
+<p>展开卡片，先读解题步骤，再用自测检查。代码是局部示例，需补齐头文件、变量和调用环境。题号旁的标记与个人星标分开。</p>
+<label><input type="checkbox" id="exam-only"> 只看特别重要的考点</label>
+<div id="exam-list"></div></section>
 <section id="review" aria-labelledby="review-title">
 <h2 class="section-title" id="review-title">重点复习</h2>
 <p id="review-count" aria-live="polite"></p>
@@ -992,6 +1018,47 @@ const guides = {
     ]
   ]
 };
+const examNotes=[["循环追踪与累计","loops-1","22 Q1d · 23 Q1a · 24 Q1a/c · 25 Q1c/d","先画四列，分别记本轮变量、条件真假、更新后的累计值、实际输出。for 先判断再执行，最后才更新。题目要求每读一次就输出时，打印要留在循环内。","int sum = 0;\nfor (int i = 7; i >= 1; i -= 2) {\n    if (i % 3 != 0) sum += i;\n    printf(\"%d \", sum);\n}","屏幕上会有几个数？","依次打印 7、12、12、13。i 为 3 时只跳过加法，仍要打印。最后一个数后也有空格。"],
+["函数拆分与指针传参","functions-3","22 Q2、Q3b · 23 Q3b、Q4b · 24 Q2、Q3 · 25 Q1、Q2","先写输入、返回值和需要改动的对象。只判断真假就返回 0 或 1。要改调用者的两个变量就传地址。C 仍按值传递，复制的是地址，解引用后才写回原对象。","void swap(int *a, int *b) {\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\n// 调用示例：swap(&x, &y);","为什么交换 a 和 b 本身没有效果？","只交换了两个局部指针的值。写 *a 和 *b 才会改变 x 和 y。先用 t 保留旧值，两个指针都必须指向有效可写的整数。"],
+["数组筛选与排序","arrays-3","22 Q4 · 23 Q3 · 24 Q3","先确认 n 没超过容量。筛选时用 m 单独记录写入了几个元素，排序只处理前 m 个。下面按降序选择最大项。若原数据是电压、电阻和功率，移动一条记录就要同步移动三个值，或只排序下标。计算功率 V²/R 前先判断 R 是否为零。找超阈值的原始编号时，排序前用调用者提供的数组保存下标，函数返回数量。","int m = 0;\nfor (int i = 0; i < n; ++i)\n    if (a[i] % 2 != 0) b[m++] = a[i];\nfor (int i = 0; i < m; ++i) {\n    int k = i;\n    for (int j = i + 1; j < m; ++j)\n        if (b[j] > b[k]) k = j;\n    int t = b[i]; b[i] = b[k]; b[k] = t;\n}","输入 4、−3、7、2、7，结果是什么？","7、7、−3。负奇数的余数可能是 −1，所以不能只判断等于 1。没有奇数时 m 为 0，不要读 b[0]。若要升序，把选最大改成选最小。"],
+["字符数组与文本遍历","strings-1","22 Q3a/b · 23 Q4a · 25 Q2、Q3c","先确认有没有结束符。普通字符串读到 '\\0' 停，按长度存的字符数组只读前 n 项。整句用 fgets 并处理换行。颠倒单词顺序可以先反转全句，再分别反转每个单词，空格处和句尾都要结算。","int count(const char *s, char target) {\n    int hits = 0;\n    while (*s != '\\0') {\n        if (*s == target) ++hits;\n        ++s;\n    }\n    return hits;\n}","把 \"Hi hi\" 传进去找 h，返回几？","返回 1，大小写不同。反转句子要用可写数组 char s[] = \"Hi hi\"。修改指向字符串字面量的指针所指内容会产生未定义行为。"],
+["格式化输入输出与数值精度","io-1","22 Q1b/d · 23 Q1a/c · 24 Q1c · 25 Q3a","读题时圈出分隔符、列宽、精度和换行。scanf 读 double 用 %lf，读 float 用 %f。printf 的 %10.2f 表示最少占 10 格、小数点后两位。除法前先转浮点数，打印格式补不回已经丢掉的小数。","double x, y;\nif (scanf(\"%lf ,%lf\", &x, &y) == 2)\n    printf(\"%10.2f\\n\", (x + y) / 2.0);","输入 2,5 时，结果前有几个空格？","3.50 占 4 格，前面补 6 个空格。逗号要匹配输入，返回值 2 代表两个数都读到了。三维距离先分别求坐标差，再用 sqrt 求平方和的平方根，包含 math.h。"],
+["拆位、进制与区间判断","operators-1","22 Q1c、Q2 · 23 Q2a · 24 Q1b","对非负整数，n % base 取末位，n / base 去末位，base 至少为 2。把余数倒着读才是正常写法。判断回文可把余数存进数组，从两端向中间比较。双进制回文要让两个判断同时成立。","unsigned n = 13, base = 2;\ndo {\n    printf(\"%u \", n % base);\n    n /= base;\n} while (n != 0);","13 的余数顺序和二进制写法一样吗？","先得到 1、0、1、1，倒读是 1101。do while 让 0 也输出一位。十进制两位数的十位是 n / 10，个位是 n % 10。2024 Q1b 的 10 示例与文字范围冲突，作答时写明采用的规则。"],
+["链表建表、遍历与查找","structs-2","24 Q4 · 25 Q4","把节点想成写着数据和下一站地址的卡片。head 保存第一张，tail 保存最后一张。空表时两者都是 NULL。先让新节点指向 NULL，再接到旧尾巴后，最后更新 tail。下面把新节点地址交给函数，节点必须在函数结束后仍然有效。","typedef struct Node {\n    int id;\n    struct Node *next;\n} Node;\nvoid append(Node **head, Node **tail, Node *p) {\n    p->next = NULL;\n    if (*tail) (*tail)->next = p;\n    else *head = p;\n    *tail = p;\n}\nNode *find(Node *p, int id) {\n    while (p && p->id != id) p = p->next;\n    return p;\n}","依次头插 4、9、2 会得到什么顺序？双向链表能加快查找吗？","头插得到 2、9、4。改用尾插得到 4、9、2。逆序打印可以从尾节点沿 prev 回走。双向链表按任意字段找仍最坏 O(n)。按地址比较用 strcmp，最长 L 字节时最坏 O(nL)。有序且能快速访问中点的索引才适合二分。"],
+["文件与链表的衔接","files-2","24 Q4 · 25 Q4","2024 从文件读入建表，2025 从链表写回文件。先判 fopen 是否成功。下例用简化的单列编号演示读取，head 和 tail 初始为空，配合上一题的 Node 和 append。每次成功读完一条才申请一个节点。用到 stdio.h 和 stdlib.h，fp 已成功打开。","int id, rc;\nwhile ((rc = fscanf(fp, \"%d\", &id)) == 1) {\n    Node *p = malloc(sizeof *p);\n    if (!p) break;\n    p->id = id;\n    append(&head, &tail, p);\n}\nif (rc != EOF || ferror(fp)) puts(\"read failed\");\nif (fclose(fp) != 0) puts(\"close failed\");\nwhile (head) {\n    Node *next = head->next;\n    free(head); head = next;\n}\ntail = NULL;","如果每行有编号和指数两个整数，循环怎么改？","把读取条件换成 fscanf(fp, \"%d%d\", &id, &aqi) == 2，并在节点中存两项。写文件时另用 \"w\" 打开，沿 next 遍历，用 fprintf 输出并检查返回值是否小于 0。写完检查 fclose。含空格的地址要约定分隔符，不能直接用 %s 读全。"],
+["前缀平均值与极值","project-2","23 Q2b · 24 Q1c","第 i 次输入后，统计的是前 i 个数。先更新总和和极值，再打印。最小值与最大值都用第一项初始化。下例假定数组已有 n 个元素。","double sum = 0;\nint lo = 0, hi = 0;\nfor (int i = 0; i < n; ++i) {\n    if (i == 0 || a[i] < lo) lo = a[i];\n    if (i == 0 || a[i] > hi) hi = a[i];\n    sum += a[i];\n    printf(\"%.2f %d %d\\n\", sum / (i+1), lo, hi);\n}","输入 −5、−2 后第二行是什么？","−3.50 −5 −2。若初始最大值为 0 且不处理第一项，整组负数都会算错。"],
+["读代码改错与宏展开","branch-1","22 Q3c · 23 Q1b · 24 Q2a","先找未初始化变量，再查赋值与比较、逻辑与和按位与，最后查 if 后面有没有多余分号。宏要先按文本展开，再按运算优先级计算。","#define SQ(x) ((x)*(x))\nint day = 10;\nchar month = 'F';\nif (day == 10 && month == 'F')\n    printf(\"%d\", 64 / SQ(4));","若宏体直接写 x*x，会输出什么？","展开为 64 / 4 * 4，同级从左往右算得 64。加上括号才是 4。不要把 i++ 传给这个宏，它会重复求值。if 后多写分号会让后面的语句块无条件执行。"],
+["阶乘与指数级数","loops-2","25 Q1","0! 等于 1。用 unsigned long long 可容纳更大的非负整数，仍可能溢出。级数第 0 项为 1，后一项等于前一项乘 x 再除以项号。固定 n 项取 0 到 n−1，下面不调用库函数。","double approx(double x, unsigned n) {\n    double term = 1, sum = 0;\n    for (unsigned k = 0; k < n; ++k) {\n        if (k) term *= x / k;\n        sum += term;\n    }\n    return sum;\n}","x 为 2，取 4 项是多少？改成按精度停止呢？","1 + 2 + 2 + 8/6 约为 6.3333。先确认 epsilon 大于 0，每轮先累加，再判断 (term < 0 ? -term : term) < epsilon，满足时停止。首个足够小的项也计入。实际使用还应限制迭代次数并处理溢出。"],
+["限长输入与分类标志","io-3","25 Q2","题目禁止字符串时，按实际长度访问数组。用 int 接收 getchar，区分 EOF 与普通字符。只写前 12 位，第 13 位把计数停在 13，继续读到换行以清空本行。","char a[12];\nint c, n = 0;\nwhile ((c = getchar()) != EOF && c != '\\n') {\n    if (n < 12) a[n] = (char)c;\n    if (n < 13) ++n;\n}\nif (n < 8 || n > 12) puts(\"invalid\");","长度合法后怎么判断三种字符都出现过？","三个标志都从 0 开始，分别记录大写字母、数字、指定符号 @ $ ! %，匹配后置 1，不因后面不匹配而清零。最后用 && 连接。超长时不能按 13 遍历。getch 属于特定平台，标准 getchar 不能保证关闭回显。"],
+["位掩码与十六进制","operators-3","25 Q3b","最低位编号为 0。用 1u 左移 k 位得到掩码。或运算置位，与上取反的掩码清位，异或翻转。每步写两位十六进制，便于看出改动的是哪一位。","unsigned char s = 0x07;\ns |= 1u << 6;\ns |= 1u << 4;\ns &= ~(1u << 0);\ns &= ~(1u << 6);\ns |= 1u << 5;\nint frost = (s & (1u << 5)) != 0;","每一步的值是多少？为什么要比较是否非零？","07 → 47 → 57 → 56 → 16 → 36，均为十六进制。第 5 位对应 0x20，按位与得到 32，和 0 比较才把结果归一成 1。不能把 & 换成 &&。"],
+["结构体成员与存储空间","structs-1","24 Q4 · 25 Q3a/c、Q4","对象用点号，指针用箭头。数组成员把字符空间放在结构体里，指针成员只保存地址。把数组改成指针后，要另行安排可写空间和寿命。","struct City { char name[20]; double value; };\nstruct City a = {\"East\", 75.5};\nstruct City *p = &a;\np->value -= 20;\nprintf(\"%.1f\", a.value);","为什么 a 的值也变了？能直接向未初始化的指针成员复制文字吗？","p 指向 a，输出 55.5。未初始化的指针没有可靠目标，不能直接写。数组要为结束符留 1 字节。结构体总大小还受对齐填充影响。"]];
+function examBadge(i){
+    const count=examNotes[i][2].split(' · ').length;
+    const hot=count>=3 || i===6 || i===7;
+    return `<span class="exam-tag ${hot?'exam-hot':''}">${hot?'◆ 特别重要 · ':''}${count}/4 套</span>`;
+}
+$('#exam-list').innerHTML=examNotes.map(([name,key,refs,guide,code,q,answer],i)=>
+    `<details class="exam-card" id="exam-${key}"><summary>${examBadge(i)}${name}<small>${refs}</small></summary>
+    <p>${escapeText(guide)}</p><pre><code>${escapeText(code)}</code></pre>
+    <details><summary>自测　${escapeText(q)}</summary><p>${escapeText(answer)}</p></details>
+    <a href="#${key}">回到对应知识点 →</a></details>`).join('');
+$('#exam-only').addEventListener('change',e=>{
+    document.querySelectorAll('#exam-list > details').forEach(card=>card.hidden=e.target.checked&&!card.querySelector('.exam-hot'));
+});
+function openExam(key){
+    const card=document.getElementById(key);
+    if(!card || !key.startsWith('exam-') || card.tagName!=='DETAILS')return;
+    if(card.hidden){
+        $('#exam-only').checked=false;
+        document.querySelectorAll('#exam-list > details').forEach(item=>item.hidden=false);
+    }
+    card.open=true;
+    card.scrollIntoView();
+}
+function examLink(key){
+    const i=examNotes.findIndex(row=>row[1]===key);
+    return i<0?'':`<a class="exam-link" href="#exam-${key}">${examBadge(i)}${examNotes[i][0]} →</a>`;
+}
 const markedNotes=new Set();
 function noteHead(title,id){
     let on=false;
@@ -1006,6 +1073,7 @@ function renderTopics(topics, chapterIndex) {
         `<section class="topic" id="${lessons[chapterIndex][0]}-${index + 1}">
           ${index === midpoint ? renderVignette(chapterIndex) : ''}
           <h5>${escapeText(title)}</h5>
+          ${examLink(lessons[chapterIndex][0]+'-'+(index+1))}
           <p>${escapeText(usage)}</p>
           <div class="guide-label snippet-head"><strong>常见使用形式</strong><button type="button" class="snippet" aria-live="polite">复制写法</button></div>
           <pre><code>${escapeText(syntax.replaceAll('；', '\n'))}</code></pre>
@@ -1197,11 +1265,12 @@ function filterLessons() {
 }
 $('#search').addEventListener('input', filterLessons);
 window.addEventListener('hashchange', () => {
+    if(location.hash.startsWith('#exam-'))openExam(location.hash.slice(1));
     const target = document.getElementById(location.hash.slice(1))?.closest('.lesson');
     if (target?.hidden) {
         $('#search').value = '';
         filterLessons();
-        target.scrollIntoView();
+        document.getElementById(location.hash.slice(1)).scrollIntoView();
     }
 });
 $('#chapters').addEventListener('click', async (event) => {
@@ -1429,6 +1498,11 @@ document.querySelectorAll('.chapter-art').forEach(art => {
 });
 sceneryPanels.forEach((art, i) => enableIllustration(art, landscapeNames[i]));
 preview.addEventListener('click', () => viewer.close());
+window.addEventListener('load',()=>{if(location.hash.startsWith('#exam-'))openExam(location.hash.slice(1))});
+$('#chapters').addEventListener('click',e=>{
+    const link=e.target.closest('.exam-link');
+    if(link)openExam(link.hash.slice(1));
+});
 document.querySelectorAll('.star-note[aria-pressed="true"]').forEach(b=>b.closest('.margin-note,.pitfall').classList.add('starred'));
 document.addEventListener('pointerdown',e=>{
     if(e.button!==0 || e.target.closest('.art-target,.vignette') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
