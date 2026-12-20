@@ -205,12 +205,86 @@ pre{background:var(--dark);color:#fff;padding:1.2rem;border-radius:1.5rem .7rem;
 #exam .album-copy h2{font-size:1.06rem}
 #library .course-book a small{max-width:4.7rem}
 }
+
+:root[data-theme][data-mode]{
+ --paper:var(--p5);--green:var(--p0);--ink:color-mix(in srgb,var(--p0) 55%,#171723);
+ --muted:color-mix(in srgb,var(--p0) 68%,#505058);
+ --dark:color-mix(in srgb,var(--p0) 55%,#101328);--line:color-mix(in srgb,var(--p1) 38%,var(--paper));
+ --strength:23%;--stronger:38%;
+ --a:color-mix(in srgb,var(--p1) var(--strength),var(--paper));
+ --b:color-mix(in srgb,var(--p2) var(--strength),var(--paper));
+ --c:color-mix(in srgb,var(--p3) var(--strength),var(--paper));
+ --d:color-mix(in srgb,var(--p4) var(--strength),var(--paper));
+ --fill:color-mix(in srgb,var(--p1) var(--stronger),var(--paper));
+ --tone:var(--a);--wash:color-mix(in srgb,var(--p3) 13%,var(--paper));
+ --marker:color-mix(in srgb,var(--p2) var(--stronger),var(--paper));
+ --lime:var(--b);
+}
+:root[data-theme][data-mode=dark]{
+ --paper:color-mix(in srgb,var(--p0) 25%,#11121e);--dark:#10121c;
+ --green:color-mix(in srgb,var(--p2) 40%,white);--ink:#faf8ff;--muted:#dfdfed;
+ --strength:20%;--stronger:31%;
+}
+header{background:linear-gradient(100deg,var(--a),var(--paper) 53%,var(--c))}
+.hero{background:radial-gradient(ellipse at 84% 8%,var(--b),transparent 52%),radial-gradient(ellipse at 8% 90%,var(--c),transparent 50%),linear-gradient(132deg,var(--fill),var(--d))}
+.hero:after{background:radial-gradient(ellipse 51% 100% at 50% 0,var(--d) 94%,transparent 100%) center top/54px 14px repeat-x}
+.hero .button,.primary{background:var(--green);color:var(--paper)}
+.hero-art{background:linear-gradient(135deg,var(--p3),var(--p2),var(--p1))}
+#library .desk a:nth-child(n),.course-book section,.journey section,.catalog section,#exam-list a,.trail-steps a,#review-list a{--accent:var(--p1);--tint:var(--a)}
+:is(#library .desk,.course-book,.journey,.catalog,#exam-list,.trail-steps,#review-list)>:nth-child(4n+2){--accent:var(--p2)!important;--tint:var(--b)!important}
+:is(#library .desk,.course-book,.journey,.catalog,#exam-list,.trail-steps,#review-list)>:nth-child(4n+3){--accent:var(--p3)!important;--tint:var(--c)!important}
+:is(#library .desk,.course-book,.journey,.catalog,#exam-list,.trail-steps,#review-list)>:nth-child(4n){--accent:var(--p4)!important;--tint:var(--d)!important}
+#library .desk a:nth-child(n){background:linear-gradient(120deg,var(--tint),color-mix(in srgb,var(--tint) 60%,var(--paper)));border-bottom:3px solid color-mix(in srgb,var(--accent) 60%,var(--paper))}
+#library .desk a:nth-child(-n+3):before,.course-book h3:before{background:repeating-linear-gradient(120deg,var(--accent) 0 5px,var(--tint) 5px 9px)}
+#library .desk a:hover{background:var(--tint)}
+.course-book h3,.journey h3,.catalog section h3{background:linear-gradient(100deg,var(--tint) 55%,transparent);border-left:5px solid var(--accent);border-radius:1.2rem .4rem;padding-left:1rem}
+#library .course-book a:hover,.journey section a,.catalog section a:hover,.trail-steps a:before,#library .trail-steps a:hover,#exam-list.shelves a:hover{background:var(--tint)}
+.trail-steps a:before{border-bottom:3px solid var(--accent)}
+#review-list a{border-left-color:var(--accent);background:var(--tint)}
+#exam-list.shelves a{border-left:4px solid var(--accent);padding-left:.8rem}
+.topic pre,.io pre,.steps li:nth-child(odd){background:var(--a);color:var(--ink)}
+.topic .margin-note,.note,.chain-lab{background-color:var(--b)}
+.lesson .quick-test,.page-turn a:last-child,.lines li:hover{background:var(--d)}
+.page-turn a:first-child,.lesson .pitfall,.codebar,.links .pill:not(.primary){background:var(--c)}
+.steps li{padding:.7rem;border-radius:.7rem}
+#years a:not([aria-current=true]):nth-child(2),.links .pill:nth-child(2){background:var(--b)}
+#years a:not([aria-current=true]):nth-child(3),.links .pill:nth-child(3){background:var(--d)}
+#years a:not([aria-current=true]):nth-child(4){background:var(--c)}
+#choose-paint{display:flex;gap:.45rem;align-items:center;border:1px solid var(--line);background:var(--paper);padding:.36rem .7rem;border-radius:2rem;color:var(--green);font:600 .85rem system-ui;white-space:nowrap}
+.swatch{display:flex;overflow:hidden;height:1.45rem;border-radius:.65rem}
+.swatch i{flex:1}
+#choose-paint .swatch{width:3.4rem;height:1rem}
+#paintbox{position:fixed;inset:0 1rem 0 auto;margin:auto 0;width:min(30rem,94vw);height: min(49rem,92dvh);padding:0;max-height:94dvh;border:1px solid var(--line);border-radius:1.6rem .8rem;background:var(--paper);color:var(--ink);box-shadow:0 15px 70px #16203e33}
+#paintbox::backdrop{background:#17203414}
+#paintbox>div{display:flex;flex-direction:column;height:100%}
+#paintbox .paint-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;padding:1rem;background:linear-gradient(120deg,var(--a),var(--c))}
+#paint-options{overflow:auto;overscroll-behavior:contain;padding:.3rem 1rem 1rem;flex:1}
+#paint-options section{margin:0;padding:0}
+#paint-options h3{margin:.9rem 0 .45rem;font-size:1rem;color:var(--green)}
+.paint-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+#paintbox button{font:inherit;font-size:.86rem;border-radius:.8rem;border:1px solid transparent;color:var(--ink);background:var(--paper);padding:.5rem;box-shadow:none;cursor:pointer;transform:none}
+#paintbox .paint-grid button{display:grid;gap:.3rem;min-width:0;text-align:left}
+#paintbox button:hover{background:var(--b)}
+#paintbox button[aria-pressed=true]{background:var(--a);border-color:var(--green)}
+#paintbox #paint-save{background:var(--green);color:var(--paper);padding-inline:1rem}
+@media(max-width:1040px){#choose-paint span{display:none}}
+@media(max-width:600px){#paintbox{inset:auto 0 0;width:100%;max-width:100%;height:68dvh;border-radius:1.5rem 1.5rem 0 0}#choose-paint{padding:.5rem}#paintbox .paint-grid button{font-size:.78rem;padding:.3rem}.paint-grid{gap:.25rem}}
+
+@media(max-width:520px){
+header{font-size:.82rem;gap:.35rem}
+header #choose-paint .swatch{width:2.5rem}
+header #mode{padding:.4rem .45rem}
+header #choose-paint{padding:.4rem}
+}
 </style></head><body><dialog id="art-viewer" aria-labelledby="art-title">
     <form method="dialog"><strong id="art-title"></strong><button type="button" id="plain-art">看原图</button><button type="button" id="read-line">换一句</button><button autofocus>关闭</button></form>
     <div id="art-preview"></div>
 </dialog>
 
-<header><a href="./?page=exam">← C 语言小工坊</a><a href="./?page=review">我的重点</a><button id="mode">日夜切换</button></header>
+<header><a href="./?page=exam">← C 语言小工坊</a><a href="./?page=review">我的重点</a><button type="button" class="palette" id="choose-paint" aria-haspopup="dialog" aria-label="选择配色">配色</button><button id="mode">日夜切换</button></header><dialog id="paintbox" aria-label="画家调色盘"><div>
+ <div class="paint-bar"><strong>调色盘 · 25 组</strong><small>点选色卡预览</small></div>
+ <div id="paint-options"></div><div class="paint-bar"><b id="painting" aria-live="polite"></b><button id="paint-reset">取消</button><button id="paint-save">使用配色</button></div>
+ </div></dialog>
 <main>
 <div id="banner"><div><small>INTRODUCTORY PROGRAMMING　/　2022–2025</small><h1>真题逐行讲解</h1>4 套试卷 · 16 道大题 · 32 组完整程序</div><img src="workshop-color.jpg" alt=""></div>
 <details><summary>第一次写 C？先看怎样使用这份讲义</summary>
@@ -227,7 +301,7 @@ const el=id=>document.getElementById(id);
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const root=document.documentElement;
 root.dataset.mode=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
-try{root.dataset.theme=localStorage.getItem('c-workshop-theme-v1')||'sakura';root.dataset.mode=localStorage.getItem('c-workshop-mode-v1')||root.dataset.mode}catch{}
+try{root.dataset.theme=localStorage.getItem('c-workshop-theme-v1')||'pond';root.dataset.mode=localStorage.getItem('c-workshop-mode-v1')||root.dataset.mode}catch{}
 el('mode').onclick=()=>{root.dataset.mode=root.dataset.mode==='dark'?'light':'dark';try{localStorage.setItem('c-workshop-mode-v1',root.dataset.mode)}catch{}};
 const label=r=>'Q'+r.id.slice(3,4)+r.id.slice(4).split('').map(x=>'('+x+')').join('');
 const city='1 33\n2 93\n3 86\n4 60\n5 73\n';
@@ -550,4 +624,43 @@ if(catalogue){
 document.querySelectorAll('.catalog .vignette').forEach(art=>{
  art.style.pointerEvents='auto';attachExcerpt(art)
 });
+</script><script>
+(()=>{
+const sets=[["pond","睡莲与倒影","285a62","65afa2","8695cf","e6a3bc","b7cc79","f9f9ef"],["bridge","吉维尼花桥","29594c","79a872","66b8bb","b991cb","f0bd78","f9f8e9"],["sunrise","印象日出","344e70","7da5bc","f38255","e8b479","92bdb3","fff6ed"],["poppy","罂粟花田","5f3c39","da6860","90af61","89bad4","edc478","fff8ed"],["haystack","金色干草垛","70403c","d99750","a28abf","e2a29c","a5bbd7","fff6e6"],["cliff","埃特勒塔海岸","21556a","54b9c1","93a7d8","e6c081","b3c675","f5fbf8"],["wisteria","紫藤花廊","514579","a083cf","65ac9c","e9a8ca","91bddc","fbf6ff"],["snow","冬日喜鹊","405675","a2bce0","e9bc8d","b2abc8","8cb8b0","f8fbff"],["starry","星月夜","183b75","416ac7","f6c548","65bfc7","8f88ce","f6f8ff"],["sunflowers","向日葵","654009","eeb329","75a995","e5843e","bac95e","fff9df"],["almonds","盛开的杏花","155360","3cb2b3","e8a5bd","f7cf71","85bb8c","f5fcf6"],["irises","鸢尾花","343b78","6067c6","7baf64","f5ba4f","45ada7","f7faef"],["terrace","夜间咖啡馆","263c6d","345eaa","f1af35","e27446","69b2a0","fff6e3"],["wheat","麦田与群鸦","253b62","3c79ac","e6b43e","87a25f","c18053","fff9ea"],["arles","阿尔的卧室","394f7c","7fabe0","ebb73b","d9664f","88b695","fdf8e9"],["rhone","罗讷河星光","174456","30809b","edbb52","5275b8","80c5aa","f4fafb"],["sakura","樱花汽水","793653","e897af","8ac8ba","a4ade1","f7cc85","fff8f6"],["indigo","靛蓝与蜜橘","363f7e","7788cd","f19d57","86bbbc","d69abc","f9f8ff"],["mint","薄荷冰沙","205849","60bba2","e397a2","a3c2e5","eec970","f7fff8"],["amber","琥珀红茶","754329","e4a849","b16b55","8bad8b","edb9a0","fff9ed"],["peach","蜜桃珊瑚","833e38","f29a74","e384a8","81bcb5","ead17e","fff6ee"],["sky","海盐晴空","235575","6eaedb","58c0b6","f5ad77","bba2db","f4fcff"],["lavender","薰衣草花束","594177","ab88d1","e998b3","98be83","f3c578","fcf6ff"],["matcha","抹茶红豆","465323","95b05d","c5797b","e4bb6b","7fbbab","fcfbe9"],["berry","莓果奶霜","80375b","d66791","9288cb","eaaa78","74b5a1","fff7fb"]];
+const root=document.documentElement, key='c-workshop-theme-v1';
+const byId=id=>document.getElementById(id);
+const dlg=byId('paintbox'),launcher=byId('choose-paint'),choices=byId('paint-options');
+let saved=sets.findIndex(a=>a[0]===root.dataset.theme);
+if(saved<0)saved=0;
+let picked=saved;
+function dots(row){return '<i class="swatch" aria-hidden="true">'+row.slice(2).map(v=>'<i style="background:#'+v+'"></i>').join('')+'</i>'}
+['莫奈 · 光与花园','梵高 · 星光与麦田','四季手账'].forEach((label,g)=>{
+ const family=document.createElement('section');
+ family.innerHTML='<h3>'+label+'</h3><div class="paint-grid"></div>';
+ sets.forEach((row,i)=>{
+ if(Math.floor(i/8)!==g && !(i===24&&g===2))return;
+ const button=document.createElement('button');
+ button.type='button';button.dataset.paint=i;button.innerHTML=dots(row)+'<span>'+row[1]+'</span>';
+ button.onclick=()=>preview(i);family.lastElementChild.append(button);
+ });
+ choices.append(family);
+});
+function preview(i){
+ picked=i;
+ const row=sets[i];
+ root.dataset.theme=row[0];
+ row.slice(2).forEach((hex,k)=>root.style.setProperty('--p'+k,'#'+hex));
+ launcher.innerHTML=dots(row)+'<span>'+row[1]+'</span>';
+ launcher.setAttribute('aria-label','选择配色，当前为'+row[1]);
+ byId('painting').textContent=row[1];
+ choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.paint)===i)));
+}
+preview(saved);
+launcher.onclick=()=>{dlg.showModal();choices.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})};
+byId('paint-save').onclick=()=>{saved=picked;try{localStorage.setItem(key,sets[saved][0])}catch{}dlg.close()};
+byId('paint-reset').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>preview(saved));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+window.addEventListener('storage',e=>{if(e.key===key){saved=Math.max(0,sets.findIndex(a=>a[0]===e.newValue));preview(saved)}});
+})();
 </script></body></html>
