@@ -714,6 +714,24 @@ header{background:linear-gradient(100deg,var(--a),var(--paper) 53%,var(--c))}
 #formats td{padding:.35rem;border:0}
 #formats td:not(:first-child):before{content:attr(data-key)'　';font-weight:bold;color:var(--green)}
 }
+#quickbook{margin:1rem 0}
+#quickbook .qnav,#qchapters{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+#quickbook button{font-size:.9rem;border:0;background:var(--tone);color:var(--green);padding:.5rem .95rem}
+#quickbook .qnav button{font-size:1rem;background:var(--b)}
+#quickbook button[aria-pressed=true]{background:var(--green);color:var(--paper)}
+#qfind{font:inherit;background:var(--paper);color:var(--ink);width:min(100%,30rem);border-radius:2rem;border:1px solid var(--line);padding:.45rem .9rem}
+#qresults{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.2rem;align-items:start}
+#quickbook .qitem{padding:1.25rem;background:var(--tone);margin:0;min-width:0;overflow-wrap:anywhere;border-radius:1.8rem .7rem 2rem .7rem}
+#quickbook .qitem:nth-child(4n+2){background:var(--c)}
+#quickbook .qitem:nth-child(4n+3){background:var(--d)}
+#quickbook .qitem:nth-child(4n){background:var(--b)}
+.qitem h4{font-size:1.16rem;color:var(--green);margin:0}
+.qitem p{margin:.6rem 0}
+.qitem .qeg{padding:.65rem .9rem;border-radius:1rem;background:var(--paper)}
+.qitem details{margin:.85rem 0}
+.qitem summary{cursor:pointer;color:var(--green)}
+.qitem pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.9rem;border-radius:1rem}
+@media(max-width:620px){#quickbook #qchapters button{font-size:.82rem;padding:.35rem .6rem}}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -819,16 +837,7 @@ int main(void) {
 <p>scanf 按「% → 可选的 * → 最大宽度 → 长度修饰符 → 转换字母」读。没有输出式的 .精度。char s[8] 用 scanf("%7s", s)，最多读 7 个非空白字节，再补结束符。检查返回值是否为 1，超出的部分仍可能留在输入流。</p>
 <p>scanf 的 %c、%[ 和 %n 不会先跳过空白。普通变量传 &amp;x，字符数组用 s。不要在交互输入格式末尾随手写换行，可能一直等待下一个非空白字符。读取多个字段时，要检查成功赋值的项数。</p></details>
 <p><a href="?page=io-1">详学 printf</a>　<a href="?page=io-2">详学 scanf</a>　<a href="?page=files-9">文件读取</a></p></div>
-<h3>其他易混点</h3><div class="table-wrap"><table><thead><tr><th scope="col">容易混淆</th><th scope="col">怎么区分</th><th scope="col">例子</th></tr></thead><tbody>
-<tr><td><code>=</code> / <code>==</code></td><td>存入值 / 比较是否相等</td><td><code>x = 3;</code> / <code>if (x == 3)</code></td></tr>
-<tr><td><code>5 / 2</code> / <code>5.0 / 2</code></td><td>两边都是整数时舍去小数部分，有浮点操作数时做浮点除法</td><td><code>2</code> / <code>2.5</code></td></tr>
-<tr><td><code>i &lt; n</code> / <code>i &lt;= n</code></td><td>从 0 遍历 n 个元素用前者</td><td>长度 3 的数组只用下标 0、1、2</td></tr>
-<tr><td><code>'A'</code> / <code>"A"</code></td><td>单个字符常量 / 带结束符的字符串字面量</td><td><code>char c = 'A';</code> / <code>char s[] = "A";</code></td></tr>
-<tr><td><code>sizeof s</code> / <code>strlen(s)</code></td><td>数组占用字节数 / 首个 <code>'\0'</code> 前的字节数</td><td><code>char s[8] = "hi";</code> 对应 8 / 2</td></tr>
-<tr><td><code>&amp;x</code> / <code>*p</code></td><td>取 x 的地址 / 访问 p 所指的对象</td><td><code>int *p = &amp;x;</code> 后可用 <code>*p = 8;</code></td></tr>
-<tr><td><code>printf</code> / <code>scanf</code></td><td>输出值 / 把输入写入目标地址</td><td><code>printf("%d", x);</code> / <code>scanf("%d", &amp;x);</code></td></tr>
-<tr><td>编译错误 / 结果错误</td><td>编译错误先读第一条报错，结果错误先找最小的失败输入</td><td>分号遗漏常指向下一行，算平均值偏小先查整数除法</td></tr>
-</tbody></table></div></section></div></div></main>
+</section></div></div></main>
 <footer><div class="wrap">C 语言小工坊 · 示例采用 C17 · <a href="?page=home">返回首页</a></div></footer>
 <noscript><p class="wrap">请启用 JavaScript 以查看课程和互动示例。</p></noscript>
 <script>
@@ -2152,6 +2161,51 @@ if(document.querySelector('#formats')){
  }
  groups.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g;b.onclick=()=>{active=i;input.value='';refresh()};tabs.append(b)});
  input.oninput=refresh;refresh();
+}
+</script><script>
+if(document.querySelector('#formats')){
+const comparePairs={"hello":[[".c 与 .h","实现通常放源文件，共用声明放头文件","main.c 包含 calc.h，另编译 calc.c","不要同时包含 calc.c 又编译它，会重复定义"],["#include 与 #define","一个引入文件内容，一个替换记号","#define N 10 可用于 int a[N];","宏末尾多写分号会让数组声明变成 a[10;]"],["main 与普通函数","宿主环境从 main 进入，其他函数由调用者调用","int main(void) 中 return 0; 表示成功","不要用 void main() 当作标准 C17 入口"],["puts 与 printf","前者输出字符串后换行，后者按格式输出","puts(\"A\"); 与 printf(\"A\\n\"); 显示相同","puts(\"A\\n\") 会额外换一次行"],["编译错误与链接错误","拼写语法先查编译；找不到已声明函数的实现再查链接","gcc main.c calc.c -o app","只有函数声明还不够，检查定义是否参与链接"]],"types":[["声明、初始化与赋值","定义时给值是初始化，之后改值是赋值","int n=2; n=5; 最后为 5","自动局部变量 int n; 不保证为 0，使用前先写入"],["有符号与无符号","负数用有符号；无符号按模运算","0u-1u 得 UINT_MAX","别用无符号 i>=0 判断倒数结束，改用 i>0 并访问 i-1"],["float 与 double","通常 double 精度更高，普通小数字面量类型是 double","0.1f 是 float，0.1 是 double","打印两位小数不等于把内部数值变成精确小数"],["字符 '0' 与数字 0","前者是可见字符，后者也可表示字符串结束字节","'7'-'0' 得整数 7","先确认字符在 '0' 到 '9' 之间，再做减法"],["const 与宏常量","const 有类型和作用域，宏在预处理时替换","const int n=3; 与 #define N 3","C17 的 const int 不一定是整数常量表达式，case 可用枚举常量"]],"io":[["显示精度与计算精度","%.2f 只控制显示，不能恢复已丢失的小数","printf(\"%.2f\",5/2.0); 输出 2.50","5/2 得 int，直接配 %f 类型不匹配，应在运算前转为浮点"],["scanf 的值与地址","输入函数要知道写入位置","int n; scanf(\"%d\",&n) 成功返回 1","漏 & 会传入整数而非地址。数组 char s[8] 用 %7s 和 s"],["换行残留与空白跳过","%c 会读空白，格式中的空格会跳过连续空白","先输入 2 再回车，紧接 %c 可能读到换行","读菜单字母用 \" %c\"；若目标就是空格则不能跳过"],["atoi 与 strtol","要判断输入是否合法，用 strtol 的结束指针和错误码","strtol(\"12x\",&end,10) 得 12，end 指向 x","检查 end 是否等于起点、尾部垃圾、errno 和目标类型范围，调用前清零 errno"]],"operators":[["整数除法与取余","整数商向零截断，余数与非零被除数同号或为零","-7/3 得 -2，-7%3 得 -1","判断奇数写 n%2!=0。除数不能为零，商也必须可表示"],["先转换与后转换","强制转换只作用于紧跟的表达式","(double)5/2 得 2.5，(double)(5/2) 得 2.0","平均值应先转换分子或分母，别等相除后补救"],["逻辑与和按位与","&& 判断真假并短路，& 对各位做运算","6 && 3 得 1，6 & 3 得 2","判空保护用 p && p->id，单个 & 不能保护右侧"],["前置与后置自增","前置表达式取新值，后置表达式取旧值","i=3 时 j=i++; 得 j=3、i=4","同一表达式里不要无顺序地修改和读取 i，分两句写"]],"branch":[["赋值与比较","= 写入，== 判断相等","if (x=0) 把 x 清零且条件为假","判断零写 if (x==0)，条件末尾别多写分号"],["连续 if 与 else if","前者可命中多次，后者只取第一项","95 同时满足 >=60 和 >=90","分等级先判高分；区间用 60<=x && x<90"],["switch 与 if","离散整数常量适合 case，范围判断用 if","case '1': 与 case 1: 不同","case 不自动停止，独立分支末尾写 break"],["条件运算符与普通分支","只选一个值可用 ?:，两边只有被选中的表达式执行","int max=a>b?a:b;","两边类型仍会影响结果类型，尤其小心负数与 unsigned 混合"]],"loops":[["次数与最后下标","从 0 开始走 n 次，最后一次是 n-1","for(int i=0;i<3;++i) 取 0、1、2","写成 <=3 会多一次，数组也可能越界"],["while 与 for","次数未知可用 while，计数更新明确可用 for","while(scanf(\"%d\",&x)==1) 每次成功才处理","别只判断返回值非零，EOF 也非零"],["do while 与 while","先执行再判断对比先判断再执行","条件初始为假时分别执行一次和零次","do 结构最后的 while 条件后必须有分号"],["break、continue 与 return","跳出最近一层循环或 switch、进入下一轮、退出当前函数","for 中 continue 仍会运行更新表达式","while 中 continue 可能略过手动自增，检查是否会死循环"]],"arrays":[["数组长度与初始化项数","容量由声明决定，缺少的初值补零","int a[4]={1}; 得 1、0、0、0","想全部为 1 要逐项赋值，不能只写 {1}"],["容量与有效项数","容量是上限，计数 m 是已写入数量","从 5 项筛出 2 项，只遍历 b[0]、b[1]","先确认 m 有空间，再写 b[m++]，排序长度传 m"],["数组与指针参数","数组作参数会调整为指针，长度需另传","在数组定义处用 sizeof a / sizeof a[0]","函数内对 int a[] 参数使用 sizeof a 得指针大小"],["二维数组与二级指针","二维数组的行连续，指向行的指针要带列宽","int a[2][3]; int (*p)[3]=a;","int ** 不是这个数组的参数类型，传 int a[][3]"]],"strings":[["字符串与字符数组","字符串必须能在合法范围内遇到零字节","char a[]=\"abc\"; 占 4 字节","char a[3]=\"abc\"; 没有结束符，不能当 %s 输出"],["sizeof 与 strlen","前者取对象字节数，后者数到第一个零字节","char s[8]=\"hi\"; 结果分别为 8、2","strlen 统计字节而非汉字数量，返回值用 %zu"],["strcpy 与 strcat","一个从开头覆盖，一个从现有结尾追加","char s[8]=\"ab\"; strcat(s,\"cd\"); 得 abcd","拼接前确认两段长度加 1 不超过容量，源和目标不得重叠"],["单词与整行","%s 遇空白停；fgets 可读空格","输入 New York，前者只取 New，后者还可能保留换行","fgets 成功后再用 strcspn 去换行；长行要处理剩余部分"]],"functions":[["函数声明与定义","声明告诉编译器接口，定义提供函数体","int add(int,int); 是声明","C17 的 f() 声明没有指定参数类型；明确无参数写 f(void)"],["打印与返回","printf 把结果显示出来，return 把值交回调用者","int twice(int x){return 2*x;} 可让 y=twice(3)","非 void 函数的正常取值路径要有对应返回值"],["值传递与指针传参","C 复制参数值，传地址后能间接修改原对象","void inc(int *p){++*p;} 调用 inc(&x)","修改 p 自己只改副本，修改 *p 才写回整数"],["头文件声明与源文件定义","共用接口只声明一次，实现在源文件里","头文件写 extern int total; 一个源文件写 int total=0;","头文件保护防止重复包含，不能消除跨源文件的多重定义"]],"pointers":[["取地址与解引用","&x 得地址，*p 访问该地址里的对象","int x=5; int *p=&x; *p=9; 此时 x 为 9","int *p,q; 只有 p 是指针，两个指针写 int *p,*q;"],["空指针与悬空指针","NULL 表示没有目标，悬空指针曾指向寿命已结束的对象","free(p); p=NULL; 清理当前变量","其他别名也已失效。不要返回自动局部变量的地址"],["指针移动与值自增","p++ 移动指针，(*p)++ 增加目标值","*p++ 按 *(p++) 理解，先取旧位置的值再移动","可以形成数组尾后指针，但不能解引用它"],["指向常量与常量指针","const int *p 不能经 p 改值；int *const p 不能换地址","int *const p=&x; 可以 *p=2;","看 const 修饰哪一层。两者都固定写 const int *const p=&x;"]],"structs":[["结构体标签与 typedef","标签要搭配 struct，别名可直接声明变量","typedef struct Point {int x,y;} Point;","定义结尾的分号不能省略，定义类型本身不会创建实例"],["点号与箭头","对象用 .，指针用 ->","p=&s 时 p->id 等价于 (*p).id","先判 p 有效。*p.id 会先结合点号"],["结构体赋值与深复制","赋值复制成员值，指针成员仍指向同一块内存","b=a 后内嵌数组各有一份，指针只复制地址","共享指针不能由两份记录各 free 一次，明确所有者"]],"memory":[["malloc 与 calloc","malloc 不初始化，calloc 把所分配的字节置零","int *p=calloc(n,sizeof *p);","先确认数量有效并检查返回值。全零字节不保证表示所有类型的零值"],["realloc 与原指针","非零大小申请失败时旧块仍有效，成功时地址可能改变","int *t=realloc(p,bytes); if(t) p=t;","先排除零长度和乘法溢出。成功后旧别名失效，增长部分要初始化"],["free 与置空","free 归还空间，赋 NULL 只改变量","free(NULL) 合法，free(p); p=NULL; 可避免通过 p 重复释放","只能释放分配函数返回的有效起始地址，不能释放栈数组或 p+1"]],"files":[["r、w 与 a","只读要求已存在；写模式截断；追加保留原内容","原有 ABC，w 写 X 得 X，a 写 X 得 ABCX","先确认路径，别用 w 排查打不开的问题"],["fgets 与 feof","读取成功才处理缓冲区，feof 只报告已发生的状态","while(fgets(s,sizeof s,fp)) 处理读到的段","退出后查 ferror，不能靠 !feof 预测下一次读取"],["写入与关闭","fprintf 返回负数表示失败，fclose 成功返回 0","先保存写入结果，再单独 fclose(fp)","不要用短路表达式跳过关闭，关闭后不再使用流"]],"project":[["需求与边界","分开列出输入范围、异常处理和输出精度","允许 0 到 100 时测试 -1、0、100、101","空输入要单独处理，避免除以 0"],["最大值与累计值","总和从 0 开始，最大值从首个有效数开始","输入 -5、-2，最大值为 -2，平均值为 -3.5","全部为负时用 0 初始化最大值会得到不存在的结果"],["正常样例与边界测试","先手算预期，再对照程序输出","用单项、重复最大值、逆序、全相同四类数据","每次只改一个输入条件，更容易定位出错步骤"]],"linked":[["节点与数组元素","链表靠 next 记录下一站，数组按连续位置索引","head->next 取第二个节点的地址","先确认 head 有效，不可用 head+1 代替 next"],["头指针与游标","head 记录入口，p 用来移动","Node *p=head; 若 p 有效可执行 p=p->next;","只想遍历时别一路修改 head，否则可能丢掉入口"],["头插与尾插","头插逆序，尾插保持输入顺序","依次头插 4、9、2 得 2 → 9 → 4","先 p->next=head，再 head=p，反过来可能自环"],["一级与二级指针","改节点成员用 Node *，要改调用者的头指针可用 Node **","append(&head,&tail,p) 传入头尾变量的地址","空表时单独设置头，非空才可访问旧尾成员"],["找到首项与全部匹配","找到首项可返回，找全部要继续遍历","while(p && p->id!=key) p=p->next;","先检查 p 再访问成员，未找到时返回 NULL"],["插入时两条链接的顺序","先保住后继，再改前驱","p->next=prev->next; prev->next=p;","若在尾部插入，还要让 tail 指向新节点"],["摘链与释放","先让前驱绕过节点，再归还空间","删除头时保存旧头，再 head=head->next，最后释放旧头","删掉唯一节点后 head 和 tail 都要置空"],["反转与逆序输出","反转改变链接，逆序输出只改变访问次序","反转时先存 next，再让 cur->next=prev","原头成为新尾。循环结束时新头是 prev 而非 cur"],["单向与双向","双向多一个 prev，可从尾部反向走","从 tail 开始反复沿 prev 访问","插入和删除都要维护两个方向；按值查找仍最坏 O(n)"],["读文件建表与写文件存表","读取成功一条才建节点，保存时逐个写字段","fscanf(fp,\"%d%d\",&id,&aqi)==2 才处理","不要把 next 地址当作持久数据保存，读回时重新连链"]]};
+const bonus=[["operators",3,"位掩码与逻辑判断","按位或置位，按位与取位，异或翻转","unsigned s=7; s ","= 1u<<5; 得 39","检查一位写 (s & mask)!=0，移位数不能达到或超过提升后类型位宽"],["operators",3,"按位取反与逻辑非","~ 翻转各位，! 判断是否为零","!5 得 0，~0u 得 UINT_MAX","清除某位用 s &= ~mask，不能用 !mask"],["arrays",2,"升序与降序","相邻比较时，升序交换左大右小的一对，降序相反","3、1、2 升序第一趟变为 1、2、3","比较 a[j+1] 时 j 必须小于最后有效下标，关联记录一起移动"],["strings",2,"strcmp 与 ==","strcmp 逐字节比较内容，指针 == 比地址","strcmp(s,\"yes\")==0 表示文字相同","只判断负、零、正，不要假设返回值一定是 -1 或 1"],["strings",3,"strncpy 与 snprintf","前者在源串过长时不保证补零，后者在容量大于零且正常格式化时补零","int n=snprintf(dst,sizeof dst,\"%s\",src);","先检查 n<0，再看 (size_t)n>=sizeof dst 是否截断。dst 必须是实际数组"],["strings",2,"strchr 与 strstr","找单个字符用 strchr，找子串用 strstr","strchr(\"abc\",'b') 指向 b；strstr(\"abc\",\"bc\") 也从 b 开始","未命中返回 NULL。不要通过返回指针修改字符串字面量"],["memory",1,"memcpy 与 memmove","复制不重叠的区域可用 memcpy，重叠用 memmove","char s[6]=\"abcd\"; memmove(s+1,s,5); 得 aabcd","第三个参数是字节数，复制字符串时留意结束符和目标容量"],["functions",2,"递归与循环","递归把问题缩小后再次调用自身，循环反复更新状态","阶乘从 1 开始乘，递归时 0! 直接返回 1","递归要有终止条件且每次靠近它，深度过大可能耗尽栈"],["types",5,"自动局部变量与 static","普通局部变量每次进入重新建立，静态局部变量跨调用保留","函数内 static int count; 每次执行 ++count 后依次为 1、2、3","静态局部变量仍有块作用域，不能在外部直接用名字访问"],["types",4,"isdigit 与 isalpha","判断数字字符或字母，声明在 ctype.h","char c='7'; isdigit((unsigned char)c) 返回非零","不能假定真值恰好是 1，参数必须是 EOF 或可表示为 unsigned char 的值"],["io",3,"getchar 与 putchar","前者从标准输入读一个字节，后者向标准输出写一个字节","int c=getchar(); if(c!=EOF) putchar(c);","不要用 char 接收 EOF。读到换行也是成功"],["hello",2,"宏替换与函数调用","宏先替换记号，函数按参数传值","#define SQ(x) ((x)*(x)) 可防止 64/SQ(4) 变成 64/4*4","括号不能避免重复求值，不要传入 i++ 这类有副作用的表达式"]];
+const formats=document.getElementById('formats');
+const guide=document.createElement('div');
+guide.id='quickbook';
+formats.before(guide);
+guide.innerHTML=`<div class="qnav"><button type="button">各章易混点</button><button type="button">格式符速查</button></div>
+<div id="qpages"><label for="qfind">跨章节搜索　</label><input type="search" id="qfind" placeholder="试试 sizeof、strcpy、*p++、尾插">
+<div id="qchapters"></div><h3 id="qtitle" aria-live="polite"></h3><div id="qresults"></div></div>`;
+const get=id=>document.getElementById(id);
+const buttons=guide.querySelectorAll('.qnav button');
+const find=get('qfind');
+let current='operators';
+const all=[];
+for(const [id,chapter] of lessons){
+ topicDetails[id].forEach(([title,syntax,usage,example,mistake],i)=>{
+ const [name,rule,sample,fix]=comparePairs[id][i]||[title,usage,example,mistake];
+ all.push({id,chapter,i,name,rule,sample,fix});
+ });
+ for(const [section,n,name,rule,sample,fix] of bonus)if(section===id)all.push({id,chapter,i:n-1,name,rule,sample,fix});
+ const b=document.createElement('button');b.textContent=chapter;b.dataset.section=id;
+ b.onclick=()=>{current=id;find.value='';draw()};get('qchapters').append(b);
+}
+function draw(){
+ const q=find.value.trim().toLowerCase();
+ guide.querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(!q&&b.dataset.section===current)));
+ const shown=all.filter(r=>q?[r.name,r.rule,r.sample,r.fix,r.chapter,topicDetails[r.id][r.i][0]].join(' ').toLowerCase().includes(q):r.id===current);
+ get('qtitle').textContent=(q?'搜索结果':lessons.find(x=>x[0]===current)[1])+' · '+shown.length+' 条';
+ get('qresults').innerHTML=shown.map(({name,rule,sample,fix,id,i})=>{
+ const [title,syntax]=topicDetails[id][i];
+ const [steps,warn,question,answer]=guides[id][i];
+ return `<section class="qitem"><h4>${escapeText(name)}</h4><p>${escapeText(rule)}</p><p class="qeg"><b>例子　</b>${escapeText(sample)}</p><p><b>注意　</b>${escapeText(fix)}</p>
+ <details><summary>展开相关写法和自测</summary><pre>${escapeText(syntax.replaceAll('；','\n'))}</pre><p>${escapeText(steps)}</p><p>${escapeText(warn)}</p><details><summary>${escapeText(question)}</summary><p>${escapeText(answer)}</p></details></details>
+ <a href="?page=${id}-${i+1}">详学 · ${escapeText(title)} →</a></section>`
+ }).join('')||'<p>没有找到。可试试函数名或上方的格式符速查。</p>';
+}
+function showFormats(on){
+ formats.hidden=!on;get('qpages').hidden=on;
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))));
+}
+buttons[0].onclick=()=>showFormats(false);buttons[1].onclick=()=>showFormats(true);
+find.oninput=draw;draw();showFormats(false);
 }
 </script></body>
 </html>
