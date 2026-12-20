@@ -180,6 +180,31 @@ pre{background:var(--dark);color:#fff;padding:1.2rem;border-radius:1.5rem .7rem;
 #art-viewer form button{font-size:.85rem;white-space:nowrap}
 #art-title{margin-right:auto;max-width:100%;overflow-wrap:anywhere}
 #art-viewer{max-height:94dvh;overflow:auto}
+
+.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 2.4rem}
+.catalog h2{margin:1.3rem 0 0;font-size:1.65rem}
+.catalog h2 a{background:linear-gradient(transparent 55%,var(--lime) 55% 92%,transparent 92%);width:fit-content}
+.catalog section{padding:.5rem 0}
+.catalog h3{margin:0;display:flex;align-items:center;gap:.65rem;font:italic 1.6rem Georgia}
+.catalog h3:after{content:'';height:1px;background:var(--line);flex:1}
+.catalog h3 .vignette{display:block;float:none;pointer-events:none;margin:0;width:3rem}
+.catalog section a,#toc a{display:flex;align-items:baseline;gap:.8rem;background:none;padding:.7rem .35rem;border-radius:0;border-bottom:1px dashed var(--line)}
+.catalog section a b,#toc a b{font:italic 1rem Georgia;flex:none}
+.catalog section a:after{content:'→';margin-left:auto}
+.catalog section a:is(:hover,:focus-visible),#toc a:hover,#toc a[aria-current=true]{background:var(--tone);border-radius:.6rem 1.5rem}
+#toc a[aria-current=true]{background:var(--lime);color:var(--green)}
+#years .pill{border-radius:1rem 1rem .2rem .2rem;border-bottom:3px solid var(--lime)}
+#years{border-bottom:1px solid var(--line);gap:.6rem}
+@media(prefers-reduced-motion:no-preference){.catalog section a,#years .pill{transition:translate .22s,background .22s}.catalog section a:hover{translate:4px}#years .pill:hover{translate:0 -3px}}
+@media(max-width:650px){.catalog{grid-template-columns:1fr;gap:.8rem}#years{gap:.25rem}#years .pill{font-size:.91rem;padding:.35rem .55rem}}
+
+@media(max-width:580px){
+.trail-steps .final-step small{display:none}
+#exam nav[aria-label="分年真题详解"]{display:grid!important;grid-template-columns:repeat(2,1fr)}
+#exam nav[aria-label="分年真题详解"] a{text-align:center;margin:.18rem}
+#exam .album-copy h2{font-size:1.06rem}
+#library .course-book a small{max-width:4.7rem}
+}
 </style></head><body><dialog id="art-viewer" aria-labelledby="art-title">
     <form method="dialog"><strong id="art-title"></strong><button type="button" id="plain-art">看原图</button><button type="button" id="read-line">换一句</button><button autofocus>关闭</button></form>
     <div id="art-preview"></div>
@@ -497,4 +522,29 @@ if(current>=0){
  section.previousElementSibling.before(landscape);
 }
 decorate(albumTitle,current>=0?88+current:years.includes(requestedYear)?120+years.indexOf(requestedYear):124,current>=0?'20'+papers[current].id.slice(0,2)+' 年 · '+label(papers[current]):'C 语言小工坊  /  4 套试卷 · 32 组程序',null,document.querySelector('#answer .note,#answer.catalog'));
+
+const catalogue=document.querySelector('.catalog');
+if(catalogue){
+ let part,group='';
+ for(const a of [...catalogue.querySelectorAll('p a')]){
+  const r=papers.find(row=>row.id===a.search.split('=')[1]);
+  if(!r)continue;
+  const key=r.id.slice(0,4);
+  if(key!==group){
+   group=key;part=document.createElement('section');
+   part.innerHTML='<h3>'+renderVignette((Number(key.slice(0,2))*4+Number(key[3]))%14)+'Q'+key[3]+'</h3>';
+   a.parentElement.before(part);
+  }
+  a.innerHTML='<b>'+(label(r).slice(2)||'整题')+'</b>'+esc(r.title);
+  part.append(a.parentElement);
+ }
+}else{
+ for(const a of document.querySelectorAll('#toc a')){
+  const r=papers.find(x=>x.id===a.search.split('=')[1]);
+  if(r)a.innerHTML='<b>'+label(r)+'</b>'+esc(r.title);
+ }
+}
+document.querySelectorAll('.catalog .vignette').forEach(art=>{
+ art.style.pointerEvents='auto';attachExcerpt(art)
+});
 </script></body></html>

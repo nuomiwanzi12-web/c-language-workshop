@@ -529,6 +529,90 @@ main.wrap #exam,main.wrap #compare,main.wrap #review{margin-top:0}
 #art-viewer form button{font-size:.85rem;white-space:nowrap}
 #art-title{margin-right:auto;max-width:100%;overflow-wrap:anywhere}
 #art-viewer{max-height:94dvh;overflow:auto}
+
+.hero{padding-block:1.8rem}
+.hero-grid{align-items:center}
+.hero-side .hero-art{max-width:20rem;margin:auto}
+.hero-side .hero-art img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.hero-side .terminal{margin-top:.5rem}
+.hero-side .terminal summary{text-align:center}
+#library .shelves{gap:1.3rem}
+#library .shelves strong:after{content:none}
+#library .shelves a{position:relative;box-shadow:none}
+.pen-sketch.vignette{display:block;pointer-events:none;width:4.2rem;margin:0;flex:none;float:none}
+#library .desk{grid-template-columns:repeat(12,1fr);margin-top:2rem}
+#library .desk a{grid-column:span 3;display:grid;align-content:center;grid-template-columns:auto 1fr;gap:.15rem .7rem;align-items:center;padding:1.15rem 1rem;rotate:var(--tilt);border-radius:45px 16px 50px 14px / 25px 36px 34px 40px;background:var(--wash)}
+#library .desk a:nth-child(-n+3){grid-column:span 4;min-height:8rem;background:var(--tone)}
+#library .desk a:nth-child(2){background:var(--fill)}
+#library .desk a:nth-child(2n){border-radius:15px 60px 18px 48px / 35px 25px 45px 28px}
+#library .desk a:nth-child(-n+3):before,.course-book h3:before{content:'';position:absolute;top:-.4rem;left:42%;width:3.6rem;height:.88rem;background:repeating-linear-gradient(120deg,var(--lime) 0 5px,var(--paper) 5px 8px);rotate:-6deg;opacity:.85}
+.desk .pen-sketch{grid-row:1/3}
+.desk a:nth-child(-n+3) .pen-sketch{width:5.3rem}
+.desk a small{margin:0}
+.desk a strong{font-size:1.08rem}
+.desk a:nth-child(-n+3) strong{font-size:1.28rem}
+#library .course-book,.journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 2.6rem}
+.course-book section,.journey section{margin:0;padding:.2rem .75rem 1rem}
+.course-book h3,.journey h3{display:flex;align-items:center;position:relative;gap:.7rem;font-size:1.29rem;background:linear-gradient(102deg,var(--fill),var(--wash) 78%,transparent);border-radius:2rem .75rem 2rem .9rem;padding:.1rem .85rem;margin:0 0 .6rem}
+.course-book h3 .pen-sketch,.journey h3 .pen-sketch{margin:-.4rem 0 -.4rem auto;order:3}
+.course-book em,.journey em{color:var(--green);font:italic 2rem Georgia}
+#library .course-book a,#library .trail-steps a,#exam-list.shelves a{display:flex;align-items:center;gap:.8rem;background:none;border-radius:0;border-bottom:1px dashed var(--line);padding:.8rem .45rem}
+#library .course-book a:before{content:attr(data-number);font:italic 1.1rem Georgia;color:var(--muted)}
+.course-book a strong,.trail-steps a strong{font-size:1.08rem}
+.course-book a small,.trail-steps a small{margin:0 0 0 auto;flex:none}
+.course-book a:after,.trail-steps a:after,#exam-list a:after{content:'→';color:var(--green);font-size:1.2rem}
+#library .trail-steps{display:block;max-width:48rem;margin:1.4rem auto}
+#library .trail-steps a{border:0;gap:1rem;padding:.75rem 1rem}
+.trail-steps a:before{content:attr(data-number);display:grid;place-items:center;font:italic 1.2rem Georgia;color:var(--green);background:var(--fill);border-radius:60% 45% 60% 50%;width:2.65rem;height:2.65rem;flex:none}
+.trail-steps a:not(:last-child) strong:before{content:'';position:absolute;left:2.3rem;bottom:-.8rem;height:1.6rem;border-left:2px dotted var(--rim)}
+#library .trail-steps .final-step{background:var(--wash);border-radius:1rem 2rem .7rem 2rem;margin-top:.35rem}
+.journey section:nth-child(even){translate:0 1rem}
+.journey section p{color:var(--muted);margin:.7rem 0}
+.journey section a{display:inline-block;text-decoration:none;background:var(--tone);padding:.3rem .8rem;margin:.2rem .45rem .2rem 0;border-radius:1rem .5rem 1rem .6rem}
+#exam-list.shelves{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem 2rem}
+#exam-list.shelves a{display:grid;grid-template-columns:auto 1fr auto;gap:.15rem .75rem;font-weight:700}
+#exam-list a small{grid-column:2;line-height:1.5}
+#exam-list a:after{grid-column:3;grid-row:1/3}
+#exam-list a .exam-tag{margin:0;grid-row:1/3;text-align:center}
+#review-list h3{background:linear-gradient(transparent 64%,var(--marker) 64%);width:fit-content}
+#review-list a{border-left:3px solid var(--marker);border-radius:.3rem 2rem 1rem .3rem;margin:.8rem .2rem}
+#library .shelves a:is(:hover,:focus-visible),.journey a:is(:hover,:focus-visible),#exam-list.shelves a:is(:hover,:focus-visible){background:var(--fill);border-radius:1.5rem .7rem 1.6rem .9rem}
+@media(prefers-reduced-motion:no-preference){
+#library .shelves a,.journey a,#exam-list.shelves a,.pen-sketch{transition:background .23s,translate .25s,rotate .25s,border-radius .3s}
+#library .desk a:hover{translate:0 -4px;rotate:0deg}
+.desk a:hover .pen-sketch{rotate:10deg}
+.course-book a:hover,.journey a:hover,#exam-list a:hover,.trail-steps a:hover{translate:4px 0}
+}
+@media(max-width:1020px){
+#library .desk{grid-template-columns:1fr 1fr}
+#library .desk a:nth-child(n){grid-column:auto;min-height:6rem}
+#library .desk a:first-child{grid-column:1/-1}
+#library .course-book,.journey,#exam-list.shelves{grid-template-columns:minmax(0,1fr)}
+.journey section:nth-child(even){translate:none}
+}
+@media(max-width:620px){
+.hero-side .hero-art{max-width:13rem}
+#library .desk{gap:1rem .55rem}
+#library .desk a:nth-child(n){display:flex;flex-direction:column;justify-content:center;align-items:start;padding:.85rem}
+#library .desk a:first-child{display:grid;grid-template-columns:auto 1fr;align-items:center}
+#library .desk a:nth-child(n) strong{font-size:1rem}
+.desk a:nth-child(n) .pen-sketch{width:3.3rem}
+.desk a small{font-size:.8rem}
+.course-book section,.journey section{padding-inline:0}
+#library .course-book a,#library .trail-steps a{gap:.45rem}
+.course-book a small,.trail-steps a small{font-size:.76rem;max-width:6rem}
+#exam-list.shelves a{grid-template-columns:1fr auto}
+#exam-list a small,#exam-list a .exam-tag{grid-column:1;grid-row:auto;justify-self:start}
+#exam-list a:after{grid-column:2;grid-row:1/4}
+}
+ 
+@media(max-width:580px){
+.trail-steps .final-step small{display:none}
+#exam nav[aria-label="分年真题详解"]{display:grid!important;grid-template-columns:repeat(2,1fr)}
+#exam nav[aria-label="分年真题详解"] a{text-align:center;margin:.18rem}
+#exam .album-copy h2{font-size:1.06rem}
+#library .course-book a small{max-width:4.7rem}
+}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1694,6 +1778,61 @@ function illustrateBranch(){
  decorate(heading,seed,chapter?'CHAPTER  '+String(index+1).padStart(2,'0')+'  /  '+(n>=0?chapter[1]:'C 语言小工坊'):'C 语言小工坊  /  学习手账',host,middle);
 }
 illustrateBranch();
+function restyleIndex(){
+ const shelf=document.querySelector('#library .shelves');
+ const sticker=i=>renderVignette(i%14).replace('class="vignette"','class="vignette pen-sketch"');
+ if(shelf){
+  const cards=[...shelf.children];
+  if(document.querySelector('.hero')){
+   shelf.classList.add('desk');
+   cards.forEach((a,i)=>{
+    a.insertAdjacentHTML('afterbegin',sticker([8,1,10,4,7,5,12][i]));
+    a.style.setProperty('--tilt',[-1,1,-.6,.7,-.4,.7,-.7][i]+'deg');
+   });
+  }else if(cards.length===14){
+   shelf.classList.add('course-book');
+   const stages=['起步','控制程序','拆解程序','管理数据'];
+   const bounds=[0,4,8,11,14];
+   stages.forEach((stage,i)=>{
+    const block=document.createElement('section');
+    block.innerHTML='<h3>'+sticker(2+i*3)+'<em>0'+(i+1)+'</em>'+stage+'</h3>';
+    for(const a of cards.slice(bounds[i],bounds[i+1])){
+     const strong=a.querySelector('strong');
+     a.dataset.number=strong.textContent.slice(0,2);
+     strong.textContent=strong.textContent.slice(3);
+     block.append(a);
+    }
+    shelf.append(block);
+   });
+  }else{
+   shelf.classList.add('trail-steps');
+   cards.forEach((a,i)=>{
+    a.dataset.number=String(i+1).padStart(2,'0');
+    const small=a.querySelector('small');
+    if(small.textContent.startsWith('知识点'))small.textContent=small.textContent.includes('★')?'★ 已标记':'';
+    else a.classList.add('final-step');
+   });
+  }
+ }
+ const roadmap=document.querySelector('#roadmap table');
+ if(roadmap){
+  const path=document.createElement('div');path.className='journey';
+  [...roadmap.tBodies[0].rows].forEach((row,i)=>{
+   const [name,items,goal]=row.cells;
+   const stage=document.createElement('section');
+   stage.innerHTML='<h3>'+sticker(2+i*3)+'<em>0'+(i+1)+'</em>'+name.textContent+'</h3><p>'+goal.textContent+'</p>';
+   stage.append(...items.querySelectorAll('a'));path.append(stage);
+  });
+  roadmap.parentElement.replaceWith(path);
+ }
+ const exam=document.querySelector('#exam-list');
+ if(exam)for(const a of exam.querySelectorAll('a'))a.prepend(a.querySelector('.exam-tag'));
+}
+restyleIndex();
+document.querySelectorAll('.pen-sketch').forEach(art=>{
+ art.style.pointerEvents='auto';
+ attachExcerpt(art);
+});
 
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 </script>
