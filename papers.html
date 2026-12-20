@@ -70,15 +70,22 @@ pre{background:var(--dark);color:#fff;padding:1.2rem;border-radius:1.5rem .7rem;
 .lines code{color:var(--green);white-space:pre-wrap;font:600 15px/1.8 Consolas,monospace}
 .lines li:hover{background:var(--tone);border-radius:1rem}
 .links{display:flex;gap:.5rem;flex-wrap:wrap;font-size:.92rem}
-@media(max-width:780px){#layout,.io{grid-template-columns:minmax(0,1fr);gap:.6rem}aside{position:relative;top:auto;max-height:13rem}#banner img{width:25%;aspect-ratio:1}#banner{padding:1rem}#years a{padding:.3rem .65rem}pre{font-size:14px}}
+@media(max-width:780px){#layout,.io{grid-template-columns:minmax(0,1fr);gap:.6rem}aside{position:relative;top:auto;max-height:none}#banner img{width:25%;aspect-ratio:1}#banner{padding:1rem}#years a{padding:.3rem .65rem}pre{font-size:14px}}
 @media print{header,aside,#years,button,#banner,.flex a{display:none}#layout{display:block}pre{white-space:pre-wrap;color:black;background:white}.lines li{break-inside:avoid}}
+@media(max-width:780px){aside{display:none}#banner img{display:none}}
+.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.75rem}
+.catalog h2{grid-column:1/-1;margin:1rem 0 .2rem}
+.catalog p{margin:0}
+.catalog a{display:block;padding:.85rem 1.1rem;background:var(--tone);border-radius:1.6rem .75rem;text-decoration:none}
+.catalog h2 a{background:transparent;padding:.2rem}
+.catalog a:hover{background:var(--lime)}
 </style></head><body>
-<header><a href="./#exam">← C 语言小工坊</a><a href="./#review">我的重点</a><button id="mode">日夜切换</button></header>
+<header><a href="./?page=exam">← C 语言小工坊</a><a href="./?page=review">我的重点</a><button id="mode">日夜切换</button></header>
 <main>
 <div id="banner"><div><small>INTRODUCTORY PROGRAMMING　/　2022–2025</small><h1>真题逐行讲解</h1>4 套试卷 · 16 道大题 · 32 组完整程序</div><img src="workshop-color.jpg" alt=""></div>
 <details><summary>第一次写 C？先看怎样使用这份讲义</summary>
 <p>先选年份和题号。每一组只复制一份程序，保存为 answer.c。它可能包含多个函数，但程序从 main 开始。先读每个小问的思路，再对着逐行解释看。相关小问共用同一程序，解释题用可运行的例子验证。这里是按题意编写的参考解法，并非官方答案。</p>
-<p>已安装 GCC 时，在该文件夹打开终端，输入 <code>gcc -std=c17 answer.c -o answer -lm</code>。Windows 下接着输入 <code>.\answer.exe</code>，其他系统输入 <code>./answer</code>。照着示例输入，最后按回车。没有编译器可以先读<a href="./#hello-5">编译与运行入门</a>。</p>
+<p>已安装 GCC 时，在该文件夹打开终端，输入 <code>gcc -std=c17 answer.c -o answer -lm</code>。Windows 下接着输入 <code>.\answer.exe</code>，其他系统输入 <code>./answer</code>。照着示例输入，最后按回车。没有编译器可以先读<a href="./?page=hello-5">编译与运行入门</a>。</p>
 <p>变量像带名字的格子。int 存整数，double 存小数，char 存一个字节。= 把右侧的值写进左侧，== 才是判断相等。&amp;x 取格子的地址，*p 访问地址所指的内容。数组的第一格编号为 0。花括号划定一组操作，分号通常结束一条语句。遇到 return 就离开当前函数。</p>
 <p>示例以题目给定范围和正常输入为主。输出题遇到无法编译或行为未定义的原代码，会说明原因并展示修正版。分值按原卷标注。</p></details>
 <nav id="years" aria-label="选择年份"></nav>
@@ -98,14 +105,14 @@ function download(name,data){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 function render(jump){
- const r=papers.find(x=>x.id===location.hash.slice(1))||papers[0],y=r.id.slice(0,2),i=papers.indexOf(r);
+ const r=papers.find(x=>x.id===(new URLSearchParams(location.search).get('question')||location.hash.slice(1)))||papers[0],y=r.id.slice(0,2),i=papers.indexOf(r);
  const code=r.src.map(a=>a[0]).join('\n')+'\n';
- el('years').innerHTML=['22','23','24','25'].map(v=>`<a class="pill" aria-current="${v===y}" href="#${papers.find(x=>x.id.startsWith(v)).id}">20${v} 年</a>`).join('');
- el('toc').innerHTML=papers.filter(x=>x.id.startsWith(y)).map(x=>`<a aria-current="${x===r}" href="#${x.id}">${label(x)}　${x.title}</a>`).join('');
+ el('years').innerHTML=['22','23','24','25'].map(v=>`<a class="pill" aria-current="${v===y}" href="?year=${v}">20${v} 年</a>`).join('');
+ el('toc').innerHTML=papers.filter(x=>x.id.startsWith(y)).map(x=>`<a aria-current="${x===r}" href="?question=${x.id}">${label(x)}　${x.title}</a>`).join('');
  document.title='20'+y+' '+label(r)+' · '+r.title;
- const neighbor=(x,txt)=>x?`<a href="#${x.id}">${txt} · 20${x.id.slice(0,2)} ${label(x)}</a>`:'';
- el('answer').innerHTML=`<div class="flex"><b>20${y} 年　${label(r)}</b><a href="#years">选题 ↑</a></div>
- <h2>${r.title}</h2><p><b>题意　</b>${esc(r.question)}</p><div class="links">${Object.entries(r.topics).map(([k,v])=>`<a class="pill" href="./#${k}">${esc(v)} ↗</a>`).join('')}</div>
+ const neighbor=(x,txt)=>x?`<a href="?question=${x.id}">${txt} · 20${x.id.slice(0,2)} ${label(x)}</a>`:'';
+ el('answer').innerHTML=`<div class="flex"><b>20${y} 年　${label(r)}</b><a href="?catalog=1">全部题目</a></div>
+ <h2>${r.title}</h2><p><b>题意　</b>${esc(r.question)}</p><div class="links">${Object.entries(r.topics).map(([k,v])=>`<a class="pill" href="./?page=${k}">${esc(v)} ↗</a>`).join('')}</div>
  <h3>01　读题与解题思路</h3>
  <ol class="steps">${r.steps.map(([k,v])=>`<li><b>${esc(k)}</b>${esc(v)}</li>`).join('')}</ol>
  <div class="note"><b>容易丢分的地方　</b>${esc(r.note)}</div>
@@ -115,16 +122,24 @@ function render(jump){
  <h3>03　试着运行一次</h3><div class="io"><div><b>示例输入</b><pre>${esc(r.stdin||'无需输入')}</pre></div><div><b>程序输出</b><pre>${esc(r.out)}</pre></div></div>
  <p class="hint">这里显示程序实际写出的内容，不含键盘输入的回显。提示后没有换行时，下一段输出会紧接在后面。</p>
  <h3>04　逐行对照</h3><ol class="lines">${r.src.map(([c,t])=>`<li><code>${esc(c.trim())}</code><span>${esc(t)}</span></li>`).join('')}</ol>
- <div class="flex">${neighbor(papers[i-1],'← 上一组')}<a href="#years">选题 ↑</a>${neighbor(papers[i+1],'下一组 →')}</div>`;
+ <div class="flex">${neighbor(papers[i-1],'← 上一组')}<a href="?catalog=1">全部题目</a>${neighbor(papers[i+1],'下一组 →')}</div>`;
  el('save').onclick=()=>download('answer.c',code);
  if(r.id==='24-4')el('cities').onclick=()=>download('cities.txt',city);
  el('copy').onclick=async function(){
  try{await navigator.clipboard.writeText(code);this.textContent='已复制'}catch{const range=document.createRange();range.selectNodeContents(el('source'));getSelection().removeAllRanges();getSelection().addRange(range);this.textContent='已选中，请复制'}
  setTimeout(()=>this.textContent='复制代码',2000);
  };
- el('toc').scrollTop=el('toc').querySelector('[aria-current=true]').offsetTop-50;if(jump){el('answer').focus({preventScroll:true});el('answer').scrollIntoView()}
 }
-render(false);
-window.addEventListener('hashchange',()=>{if(location.hash!=='#years')render(true)});
-document.addEventListener('click',e=>{const a=e.target.closest('a');if(a && a.hash===location.hash && a.hash!=='#years' && a.pathname===location.pathname)el('answer').scrollIntoView()});
+const requestedYear=new URLSearchParams(location.search).get('year');
+const years=['22','23','24','25'];
+if(years.includes(requestedYear)||(!location.hash&&!new URLSearchParams(location.search).has('question'))){
+ el('years').innerHTML=years.map(v=>`<a class="pill" aria-current="${v===requestedYear}" href="?year=${v}">20${v} 年</a>`).join('');
+ el('layout').style.display='block';
+ el('toc').remove();el('answer').className='catalog';
+ el('answer').innerHTML=(years.includes(requestedYear)?[requestedYear]:years).map(y=>'<h2><a href="?year='+y+'">20'+y+' 年 ↗</a></h2>'+papers.filter(x=>x.id.startsWith(y)).map(x=>`<p><a href="?question=${x.id}">${label(x)}　${x.title}</a></p>`).join('')).join('');
+}else{
+ render(false);
+ const toc=el('toc');
+ toc.scrollTop=toc.querySelector('[aria-current=true]').offsetTop-50;
+}
 </script></body></html>
