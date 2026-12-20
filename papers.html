@@ -523,6 +523,9 @@ if(current>=0){
 }
 decorate(albumTitle,current>=0?88+current:years.includes(requestedYear)?120+years.indexOf(requestedYear):124,current>=0?'20'+papers[current].id.slice(0,2)+' 年 · '+label(papers[current]):'C 语言小工坊  /  4 套试卷 · 32 组程序',null,document.querySelector('#answer .note,#answer.catalog'));
 
+if(current>=0 && ['24-4','25-4'].includes(papers[current].id)){
+ document.querySelector('.links').insertAdjacentHTML('afterbegin','<a class="pill primary" href="./?page=linked">链表入门与实战 ↗</a>');
+}
 const catalogue=document.querySelector('.catalog');
 if(catalogue){
  let part,group='';
