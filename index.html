@@ -697,6 +697,23 @@ header{background:linear-gradient(100deg,var(--a),var(--paper) 53%,var(--c))}
 .hero-art .quote-layer>span>span{display:block}
 .hero-art .quote-layer .bang{display:inline-block;width:.35em;font:italic .76em Georgia,serif;text-indent:-.32em}
 #art-viewer .hero-art.art-large img{width:100%;height:auto;display:block}
+#formats{margin:1rem 0 2rem;overflow-wrap:anywhere}
+#formats input{width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:1.2rem;padding:.65rem 1rem}
+#format-tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+#format-tabs button{font-size:.91rem;background:var(--tone);border:0;color:var(--green)}
+#format-tabs button[aria-pressed=true]{background:var(--green);color:var(--paper)}
+#formats table{min-width:0;width:100%;table-layout:fixed}
+#formats td,#formats th{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+#formats th:first-child{width:18%}
+#formats pre{white-space:pre-wrap;padding:1rem;border-radius:1rem}
+#formats pre code{color:inherit;background:none}
+@media(max-width:680px){
+#formats :is(table,tbody,tr,td){display:block;width:100%}
+#formats thead{display:none}
+#formats tr{padding:.6rem;margin:.75rem 0;background:var(--tone);border-radius:1rem}
+#formats td{padding:.35rem;border:0}
+#formats td:not(:first-child):before{content:attr(data-key)'　';font-weight:bold;color:var(--green)}
+}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -780,7 +797,29 @@ int main(void) {
 <div class="study" id="lessons"><aside class="side"><label for="search">搜索知识点</label><input id="search" type="search" placeholder="例如：指针、数组"><p id="progress-text" aria-live="polite"></p><progress id="progress" aria-label="课程进度"></progress><div id="toc" aria-label="课程目录"></div></aside>
 <div><h2 class="section-title">逐课学习</h2><p class="intro">试着先预测输出，再运行示例。对不上时，从第一行开始追踪变量的值。</p><p id="no-results" role="status" hidden>没找到相关课程，试试更短的关键词。</p><div id="chapters"></div>
 <section class="demo" id="array-demo"><h2 class="section-title">动手看数组下标</h2><p>这里有四格数据。每点一次按钮，循环就读下一格，并把它加到总和里。</p><div class="boxes" id="boxes" aria-hidden="true"></div><p id="demo-status" aria-live="polite"></p><button id="step">执行一轮</button> <button id="reset">重新开始</button></section>
-<section id="compare"><div class="section-opening"><h2 class="section-title">易混点与排错速查</h2><span class="chapter-art" style="--art-x:100%;--art-y:100%" aria-hidden="true"></span></div><div class="table-wrap"><table><thead><tr><th scope="col">容易混淆</th><th scope="col">怎么区分</th><th scope="col">例子</th></tr></thead><tbody>
+<section id="compare"><div class="section-opening"><h2 class="section-title">易混点与排错速查</h2><span class="chapter-art" style="--art-x:100%;--art-y:100%" aria-hidden="true"></span></div><div id="formats">
+<div class="chain-lab"><h3>同样显示 3，为什么写法不同？</h3>
+<p>先看变量类型。<code>%d</code> 对应 <code>int</code>，<code>%zu</code> 对应 <code>size_t</code>。其中 z 指定长度类型，u 表示按无符号十进制显示。数组容量、sizeof 和 strlen 的结果常用 %zu。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main(void) {
+    int score = 3;
+    char word[] = "cat";
+    printf("%d %zu %zu\n", score, strlen(word), sizeof word);
+    return 0;
+}</code></pre>
+<p>输出 <b>3 3 4</b>。第三项多算了字符串末尾的零字节。格式与实参类型不匹配可能导致未定义行为，即使碰巧打印正确也不能依赖。</p></div>
+<h3>格式符速查 · C17</h3>
+<p>左看输出，右看输入。printf 接收要显示的值，scanf 通常接收存放结果的地址。下表的 x 代表对应类型的变量。fprintf、fscanf 也适用，文件指针放在最前面。</p>
+<label for="format-search">查符号、类型或用途（符号区分大小写）</label>
+<input id="format-search" type="search" placeholder="例如 %zu、%lld、double、补零">
+<div id="format-tabs"></div><div id="format-results" aria-live="polite"></div>
+<details><summary>读懂组合写法 · %08.2f 和 %7s</summary>
+<p>printf 按「% → 标志 → 最小宽度 → .精度 → 长度修饰符 → 转换字母」读。%08.2f 用 0 补齐至少 8 格，小数点后保留 2 位。12.5 显示为 00012.50。</p>
+<p>scanf 按「% → 可选的 * → 最大宽度 → 长度修饰符 → 转换字母」读。没有输出式的 .精度。char s[8] 用 scanf("%7s", s)，最多读 7 个非空白字节，再补结束符。检查返回值是否为 1，超出的部分仍可能留在输入流。</p>
+<p>scanf 的 %c、%[ 和 %n 不会先跳过空白。普通变量传 &amp;x，字符数组用 s。不要在交互输入格式末尾随手写换行，可能一直等待下一个非空白字符。读取多个字段时，要检查成功赋值的项数。</p></details>
+<p><a href="?page=io-1">详学 printf</a>　<a href="?page=io-2">详学 scanf</a>　<a href="?page=files-9">文件读取</a></p></div>
+<h3>其他易混点</h3><div class="table-wrap"><table><thead><tr><th scope="col">容易混淆</th><th scope="col">怎么区分</th><th scope="col">例子</th></tr></thead><tbody>
 <tr><td><code>=</code> / <code>==</code></td><td>存入值 / 比较是否相等</td><td><code>x = 3;</code> / <code>if (x == 3)</code></td></tr>
 <tr><td><code>5 / 2</code> / <code>5.0 / 2</code></td><td>两边都是整数时舍去小数部分，有浮点操作数时做浮点除法</td><td><code>2</code> / <code>2.5</code></td></tr>
 <tr><td><code>i &lt; n</code> / <code>i &lt;= n</code></td><td>从 0 遍历 n 个元素用前者</td><td>长度 3 的数组只用下标 0、1、2</td></tr>
@@ -2048,5 +2087,71 @@ dlg.addEventListener('close',()=>preview(saved));
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 window.addEventListener('storage',e=>{if(e.key===key){saved=Math.max(0,sets.findIndex(a=>a[0]===e.newValue));preview(saved)}});
 })();
+</script><script>
+if(document.querySelector('#formats')){
+ const groups=['整数','浮点','字符与文本','指针与特殊项','长度修饰符','输出排版','输入规则','固定宽度整数'];
+ const rows=[];
+ const add=(...a)=>rows.push(a);
+ add(0,'%d','int，十进制有符号整数。-12 显示为 -12','int *，按十进制读。输入 010 得到 10');
+ add(0,'%i','和 %d 相同，按十进制输出 int','int *，自动识别进制。010 是八进制的 8，0x10 是 16');
+ add(0,'%u','unsigned int，无符号十进制','unsigned int *。可接受前导符号，不能靠它拒绝负数');
+ add(0,'%o','unsigned int，八进制。10u 显示为 12','unsigned int *，按八进制读');
+ add(0,'%x / %X','unsigned int，十六进制。255u 分别显示 ff 和 FF','unsigned int *，按十六进制读，大小写均可');
+ add(0,'%zu','size_t，例如 printf("%zu", sizeof x)','size_t n; scanf("%zu", &n)。不能假定 size_t 一定是 unsigned long');
+ add(0,'%td','ptrdiff_t，同一数组中两个元素指针相减的结果','ptrdiff_t *，类型定义在 <stddef.h>');
+ add(0,'%b','C17 没有标准二进制格式符，可用除 2 取余','C17 也不支持 %b，可读取文本后用 strtol 指定基数 2');
+ for(const [sym,meaning] of [['f','普通小数，默认 6 位小数'],['e','科学计数法，如 1.250000e+01'],['g','按指数和精度选小数或科学计数，默认 6 位有效数字，通常去掉末尾零'],['a','十六进制浮点，p 后是 2 的指数，如 0x1.8p+0 表示 1.5']]){
+ const both=x=>'%'+x+sym+' / %'+x+sym.toUpperCase();
+ add(1,both(''),'double（float 传入时提升为 double）。'+meaning,'float *。例如 float x; scanf("%'+sym+'", &x)');
+ add(1,both('l'),'小写 l 在此不改变 printf 的 double 参数。'+meaning,'double *。例如 double x; scanf("%l'+sym+'", &x)');
+ add(1,both('L'),'大写 L 对应 long double。'+meaning,'long double *。例如 long double x; scanf("%L'+sym+'", &x)');
+ }
+ add(2,'%c','单个字符，char 传入时通常提升为 int。printf("%c", \'A\')','char *，可读到空格或换行。写 " %c" 可先跳过空白');
+ add(2,'%s','打印字符数组，通常读到结束符。printf("%s", name)','char name[20]; scanf("%19s", name)。遇空白停止，自动补零');
+ add(2,'%lc','宽字符，传 wint_t。转换依赖当前语言环境','wchar_t *，读一个宽字符，不自动补结束符');
+ add(2,'%ls','宽字符串，传 wchar_t 数组。需要合适的语言环境','wchar_t s[8]; scanf("%7ls", s)。给结束符留位置');
+ add(2,'%[ ]','仅用于输入。输出已有文字用 %s','%[ ] 只匹配空格。%7[abc] 接受 a、b、c 中的连续字符并补零');
+ add(3,'%p','打印地址，写 printf("%p", (void *)&x)。显示形式取决于实现','void *p; scanf("%p", &p)。要求 void **，不能把任意输入当有效地址使用');
+ add(3,'%%','显示一个百分号。printf("80%%") 显示 80%','匹配输入中的百分号，不接收参数，也不计入赋值数');
+ add(3,'%n','用 int * 保存此前已经输出的字符数，本身不打印。只使用可信的固定格式串','用 int * 保存已消耗的字符数，不再读取，也不增加返回的赋值数');
+ const lengths=[['hh','signed char','unsigned char'],['h','short','unsigned short'],['l','long','unsigned long'],['ll','long long','unsigned long long'],['j','intmax_t','uintmax_t'],['z','与 size_t 对应的有符号整数类型','size_t'],['t','ptrdiff_t','与 ptrdiff_t 对应的无符号整数类型']];
+ for(const [prefix,sign,unsign] of lengths){
+  for(const [letters,type] of [['di',sign],['uoxX',unsign]]){
+   const syms=[...letters].map(c=>'%'+prefix+c);
+   add(4,syms.join(' / '),type+'。'+(letters==='di'?'十进制有符号。':'依次是十进制、八进制、小写和大写十六进制。')+(prefix.startsWith('h')?'传参时会发生整数提升。':''),type+' 的地址。首种用法 scanf("'+syms[0]+'", &x)');
+  }
+ }
+ add(4,'%hhn / %hn / %ln / %lln / %jn / %zn / %tn','%n 的目标依次为 signed char、short、long、long long、intmax_t、size_t 对应的有符号类型、ptrdiff_t 的指针','同样传相应指针，保证计数在目标类型范围内。不要附加宽度、精度或 *');
+ add(5,'%5d / %-5d','最少 5 格，默认右对齐，减号左对齐。数字更长会完整显示','%5d 是最多读取 5 个字符，不能写 %-5d');
+ add(5,'%05d','左侧补零。42 显示 00042，-42 显示 -0042','输入宽度不表示补零');
+ add(5,'%+d / % d','正数前强制显示加号或留一格空白。负数保留负号','这些输出标志不能照搬到 scanf');
+ add(5,'%#x / %#X / %#o','非零十六进制加 0x 或 0X，八进制确保以 0 开头。%#x 输出 26u 得 0x1a','输入按 %x 或 %o 指定进制');
+ add(5,'%.2f / %8.2f','小数点后 2 位。后者还要求至少 8 格，宽度包含符号和小数点','scanf 不写 .2，float 用 %f，double 用 %lf');
+ add(5,'%.3g / %#g','%.3g 保留 3 位有效数字。# 保留小数点和本来会去掉的末尾零','读入后计算或输出时再决定精度');
+ add(5,'%.4d / %.3s','整数最少 4 位，7 显示 0007；字符串最多输出 3 字节，UTF-8 中文可能被截断','读字符串要用 %3s，并准备至少 4 字节');
+ add(5,'%*d / %.*f / %*.*f','星号从额外的 int 参数取宽度或精度。printf("%*.*f", 8, 2, 3.5) 最少 8 格，显示 3.50','scanf 的 * 表示跳过赋值，含义不同');
+ add(6,'%*d','printf 中 * 取动态宽度','跳过一个整数。scanf("%*d%d", &x) 输入 8 9，x 得 9，返回 1');
+ add(6,'%3c / %3s','输出时 3 是最小宽度，不是字符上限','%3c 读满 3 个字符，不补零。%3s 最多读 3 个非空白字符并补零');
+ add(6,'%19[^\\n]','输出用 %s','char s[20]; scanf("%19[^\\n]", s) 可含空格，换行仍留在流中。空行可能匹配失败');
+ add(6,'%d,%d / %d%d','逗号会原样输出；后者直接拼接两个数','前者要求英文逗号，后者允许空白分隔。成功赋值两个数才返回 2');
+ add(6,'%f / %lf / %Lf','printf 中前两个都按 double 处理，第三个按 long double','scanf 分别要求 float *、double *、long double *。类型不符可能写坏内存');
+ for(const n of [8,16,32,64]){
+  for(const [p,t] of [['d','int'],['u','uint'],['x','uint']]){
+   const m=p+n, type=t+n+'_t';
+   add(7,'PRI'+m+' / SCN'+m,type+'，包含 <inttypes.h>。printf("%" PRI'+m+', x)','scanf("%" SCN'+m+', &x)。使用实现支持的精确宽度类型');
+  }
+ }
+ const tabs=document.getElementById('format-tabs'),out=document.getElementById('format-results'),input=document.getElementById('format-search');
+ const safe=v=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ let active=0;
+ function refresh(){
+ const q=input.value.trim();
+ const found=rows.filter(([i,k,a,b])=>q?(q.startsWith('%')?k.includes(q):[k,a,b,groups[i]].join(' ').toLowerCase().includes(q.toLowerCase())):i===active);
+ tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(!q&&i===active)));
+ out.innerHTML=found.length?'<table><thead><tr><th>写法</th><th>printf · 输出</th><th>scanf · 输入</th></tr></thead><tbody>'+found.map(([,k,a,b])=>'<tr><td><code>'+safe(k)+'</code></td><td data-key="输出">'+safe(a)+'</td><td data-key="输入">'+safe(b)+'</td></tr>').join('')+'</tbody></table>':'<p>没找到。试试 %zu、%lf 或十六进制。</p>';
+ }
+ groups.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g;b.onclick=()=>{active=i;input.value='';refresh()};tabs.append(b)});
+ input.oninput=refresh;refresh();
+}
 </script></body>
 </html>
