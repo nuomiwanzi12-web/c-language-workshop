@@ -405,11 +405,21 @@ function decorate(heading,seed,caption,place,interlude){
  album.querySelector('small').textContent=caption;
  if(place)place.prepend(album);else heading.before(album);
  flip.before(heading);
- let i=seed%16;
+ let i=seed;
+ const seasons=['春日小镇','盛夏花火','金秋书院','冬日初雪','花园漫游','旧时手账'];
  function paint(){
+   const vintage=i>=125;
+   const sheet=vintage?5:i%5;
+   const tile=vintage?i-125:(Math.floor(i/5)*7+sheet*3)%25;
+   const grid=vintage?4:5;
    const j=(i*3+1)%8;
-   girl.style.setProperty('--art-x',i%4*100/3+'%');
-   girl.style.setProperty('--art-y',Math.floor(i/4)*100/3+'%');
+   const position=k=>100*(k*102+1)/(grid*102-100)+'%';
+   girl.dataset.picture=sheet+'-'+tile;
+   girl.style.backgroundImage=vintage?'url("workshop-chapters.jpg")':'url("season-'+(sheet+1)+'.jpg")';
+   girl.style.backgroundSize=(grid*102)+'% '+(grid*102)+'%';
+   girl.style.setProperty('--art-x',position(tile%grid));
+   girl.style.setProperty('--art-y',position(Math.floor(tile/grid)));
+   girl.title=seasons[sheet]+' · 点击放大';
    scene.style.setProperty('--scenery-sheet','url("workshop-scenery-'+(j<4?'a':'b')+'.jpg")');
    scene.style.setProperty('--scenery-x',j%2?'100%':'0%');
    scene.style.setProperty('--scenery-y',j%4>=2?'100%':'0%');
@@ -418,7 +428,7 @@ function decorate(heading,seed,caption,place,interlude){
  enableIllustration(girl,heading.textContent);
  enableIllustration(scene,'风景画册');
  flip.onclick=()=>{
-  i=(i+1)%16;paint();
+  i=(i+31)%141;paint();
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)girl.animate([{opacity:.4,transform:'rotate(-5deg) scale(.92)'},{opacity:1,transform:'rotate(2deg)'}],{duration:340});
  };
  const deco=document.createElement('div');deco.className='flourish';deco.innerHTML=renderVignette((seed+5)%14);
@@ -432,7 +442,7 @@ const current=papers.findIndex(row=>row.id===(new URLSearchParams(location.searc
 const banner=el('banner');
 const albumTitle=banner.querySelector('h1');
 banner.replaceWith(albumTitle);
-decorate(albumTitle,current>=0?current:requestedYear?Number(requestedYear):12,current>=0?'20'+papers[current].id.slice(0,2)+' 年 · '+label(papers[current]):'C 语言小工坊  /  4 套试卷 · 32 组程序',null,document.querySelector('#answer .note,#answer.catalog'));
+decorate(albumTitle,current>=0?88+current:years.includes(requestedYear)?120+years.indexOf(requestedYear):124,current>=0?'20'+papers[current].id.slice(0,2)+' 年 · '+label(papers[current]):'C 语言小工坊  /  4 套试卷 · 32 组程序',null,document.querySelector('#answer .note,#answer.catalog'));
 if(current>=0){
  const section=document.querySelector('.lines');
  const landscape=document.createElement('div');

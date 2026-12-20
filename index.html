@@ -1596,11 +1596,21 @@ function decorate(heading,seed,caption,place,interlude){
  album.querySelector('small').textContent=caption;
  if(place)place.prepend(album);else heading.before(album);
  flip.before(heading);
- let i=seed%16;
+ let i=seed;
+ const seasons=['春日小镇','盛夏花火','金秋书院','冬日初雪','花园漫游','旧时手账'];
  function paint(){
+   const vintage=i>=125;
+   const sheet=vintage?5:i%5;
+   const tile=vintage?i-125:(Math.floor(i/5)*7+sheet*3)%25;
+   const grid=vintage?4:5;
    const j=(i*3+1)%8;
-   girl.style.setProperty('--art-x',i%4*100/3+'%');
-   girl.style.setProperty('--art-y',Math.floor(i/4)*100/3+'%');
+   const position=k=>100*(k*102+1)/(grid*102-100)+'%';
+   girl.dataset.picture=sheet+'-'+tile;
+   girl.style.backgroundImage=vintage?'url("workshop-chapters.jpg")':'url("season-'+(sheet+1)+'.jpg")';
+   girl.style.backgroundSize=(grid*102)+'% '+(grid*102)+'%';
+   girl.style.setProperty('--art-x',position(tile%grid));
+   girl.style.setProperty('--art-y',position(Math.floor(tile/grid)));
+   girl.title=seasons[sheet]+' · 点击放大';
    scene.style.setProperty('--scenery-sheet','url("workshop-scenery-'+(j<4?'a':'b')+'.jpg")');
    scene.style.setProperty('--scenery-x',j%2?'100%':'0%');
    scene.style.setProperty('--scenery-y',j%4>=2?'100%':'0%');
@@ -1609,7 +1619,7 @@ function decorate(heading,seed,caption,place,interlude){
  enableIllustration(girl,heading.textContent);
  enableIllustration(scene,'风景画册');
  flip.onclick=()=>{
-  i=(i+1)%16;paint();
+  i=(i+31)%141;paint();
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)girl.animate([{opacity:.4,transform:'rotate(-5deg) scale(.92)'},{opacity:1,transform:'rotate(2deg)'}],{duration:340});
  };
  const deco=document.createElement('div');deco.className='flourish';deco.innerHTML=renderVignette((seed+5)%14);
@@ -1625,7 +1635,8 @@ function illustrateBranch(){
  const index=lessons.findIndex(([id])=>key===id||key.startsWith(id+'-'));
  const chapter=lessons[index];
  const n=chapter?topicDetails[chapter[0]].findIndex((_,i)=>key===chapter[0]+'-'+(i+1)):-1;
- const seed=index>=0?(index+(n>=0?3*(n+1):n+1))%16:({'roadmap':14,'review':7,'array-demo':6,'exam':4,'compare':15,'lessons':2}[key]??examNotes.findIndex(row=>'exam-'+row[1]===key)+1);
+ const seed=index>=0 ? (n>=0 ? 14+lessons.slice(0,index).reduce((sum,[id])=>sum+topicDetails[id].length,0)+n : key===chapter[0]?index:125+index)
+    : ({'roadmap':68,'review':69,'array-demo':70,'exam':71,'compare':72,'lessons':73}[key]??74+examNotes.findIndex(row=>'exam-'+row[1]===key));
  const heading=$('main .lesson-opening h3,main .section-opening h2,main .topic h5,main h2');
  if(!heading)return;
  const wrap=heading.closest('.lesson-opening,.section-opening');
