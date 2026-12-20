@@ -691,6 +691,12 @@ header{background:linear-gradient(100deg,var(--a),var(--paper) 53%,var(--c))}
 @media(max-width:1040px){#choose-paint span{display:none}}
 @media(max-width:600px){#paintbox{inset:auto 0 0;width:100%;max-width:100%;height:68dvh;border-radius:1.5rem 1.5rem 0 0}#choose-paint{padding:.5rem}#paintbox .paint-grid button{font-size:.78rem;padding:.3rem}.paint-grid{gap:.25rem}}
 
+@font-face{font-family:"Great Vibes";src:url("GreatVibes.ttf") format("truetype");font-display:swap}
+.hero-art{container-type:inline-size}
+.hero-art .quote-layer>span{font:400 9.4cqw/1.2 "Great Vibes","Segoe Script",cursive;white-space:nowrap;letter-spacing:.015em;text-shadow:0 1px 4px #1b1426,0 0 9px #24172799}
+.hero-art .quote-layer>span>span{display:block}
+.hero-art .quote-layer .bang{display:inline-block;width:.35em;font:italic .76em Georgia,serif;text-indent:-.32em}
+#art-viewer .hero-art.art-large img{width:100%;height:auto;display:block}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -709,6 +715,7 @@ try {
     }
 } catch {}
 </script>
+<link rel="preload" href="GreatVibes.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body id="top">
 <dialog id="art-viewer" aria-labelledby="art-title">
@@ -1578,6 +1585,11 @@ function attachExcerpt(art) {
         const width = art.clientWidth;
         const height = art.clientHeight;
         if (!width || !height) return;
+        if(art.classList.contains('hero-art')){
+            words.innerHTML='<span>All I know is </span><span>I was enchanted </span><span>to meet you<i class="bang">！</i></span>';
+            layer.classList.add('visible');
+            return;
+        }
         const rounded = !art.classList.contains('art-large') && !art.classList.contains('scenery');
         const room = width * (tiny ? .72 : rounded ? .66 : .82);
         const limit = height * (tiny ? .63 : rounded ? .58 : .79);
@@ -1644,6 +1656,7 @@ function openIllustration(art, title) {
     attachExcerpt(enlarged);
     viewer.showModal();
     let pinned=matchMedia('(pointer:coarse)').matches;
+    $('#read-line').textContent=art.classList.contains('hero-art')?'看题字':'换一句';
     $('#read-line').onclick=()=>{pinned=true;enlarged.nextQuote()};
     enlarged.addEventListener('pointerenter',e=>{if(!pinned&&e.pointerType==='mouse')enlarged.nextQuote()});
     enlarged.addEventListener('pointerleave',()=>{if(!pinned)enlarged.querySelector('.quote-layer').classList.remove('visible')});
