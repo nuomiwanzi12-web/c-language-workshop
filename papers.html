@@ -167,8 +167,21 @@ pre{background:var(--dark);color:#fff;padding:1.2rem;border-radius:1.5rem .7rem;
 @media(prefers-reduced-motion:reduce){.album *{animation:none!important;transition:none!important}}
 .art-target{cursor:zoom-in}#art-viewer .art-large{display:block;background-color:var(--tone)}[data-mode="dark"] .vignette{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}.catalog>.album,.catalog>.flourish{grid-column:1/-1}.catalog .album h2{padding:0}.intermission{border:0;border-radius:2.3rem .75rem 2.3rem 1rem;margin:1.8rem 0;height:clamp(6rem,18vw,11rem)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.intermission::before{transition:transform .38s}.intermission:hover::before{transform:translateY(calc(-50% + var(--shift-y,0px))) scale(1.045)}}
+ 
+.season-scene::before{background-size:510% 510%}
+.album>.quote-layer{z-index:10;border-radius:inherit}
+.album>.quote-layer.visible{background:rgb(70 70 70 / 60%)}
+.album:has(>.quote-layer.visible) .album-copy,.album:has(>.quote-layer.visible) .chapter-art{opacity:.08}
+.album:has(>.quote-layer.visible):before{opacity:0}
+.album .chapter-art:has(.quote-layer.visible){transform:none}
+.album .chapter-art:has(.quote-layer.visible):after{display:none}
+.quote-layer>span{padding:0;margin:0;box-sizing:border-box;min-width:0;max-width:100%;letter-spacing:normal}
+#art-viewer form{flex-wrap:wrap;gap:.4rem}
+#art-viewer form button{font-size:.85rem;white-space:nowrap}
+#art-title{margin-right:auto;max-width:100%;overflow-wrap:anywhere}
+#art-viewer{max-height:94dvh;overflow:auto}
 </style></head><body><dialog id="art-viewer" aria-labelledby="art-title">
-    <form method="dialog"><strong id="art-title"></strong><button autofocus>关闭</button></form>
+    <form method="dialog"><strong id="art-title"></strong><button type="button" id="plain-art">看原图</button><button type="button" id="read-line">换一句</button><button autofocus>关闭</button></form>
     <div id="art-preview"></div>
 </dialog>
 
@@ -299,7 +312,8 @@ function attachExcerpt(art) {
     layer.className = 'quote-layer';
     layer.setAttribute('aria-hidden', 'true');
     layer.append(words);
-    art.append(layer);
+    const banner=art.matches('.album > .scenery')?art.parentElement:null;
+    (banner||art).append(layer);
     let last = '';
     function show() {
         if (layer.classList.contains('visible')) return;
@@ -307,8 +321,8 @@ function attachExcerpt(art) {
         const height = art.clientHeight;
         if (!width || !height) return;
         const rounded = !art.classList.contains('art-large') && !art.classList.contains('scenery');
-        const room = width * (tiny ? .89 : rounded ? .77 : .86);
-        const limit = height * (tiny ? .84 : rounded ? .64 : .8);
+        const room = width * (tiny ? .72 : rounded ? .66 : .82);
+        const limit = height * (tiny ? .63 : rounded ? .58 : .79);
         const size = tiny ? 12 : Math.max(14, Math.min(20, Math.floor(width / 19)));
         const leading = tiny ? 1.12 : 1.55;
         words.style.width = room + 'px';
@@ -317,9 +331,10 @@ function attachExcerpt(art) {
         const rows = Math.max(1, Math.floor(limit / (size * leading)));
         const columns = Math.max(1, Math.floor(room / size));
         const capacity = rows * columns;
-        const candidates = (tiny ? shortLines : excerpts).filter(line =>
-            line.split('\n').reduce((sum, part) => sum + Math.ceil(part.length / columns), 0) <= rows
-        );
+        const fits = line =>
+            line.split('\n').reduce((sum, part) => sum + Math.ceil(part.length / columns), 0) <= rows;
+        let candidates=(tiny ? shortLines : excerpts).filter(fits);
+        if(!candidates.length)candidates=shortLines.filter(fits);
         const preferred = candidates.filter(line =>
             line.length >= Math.min(52, capacity * .36) && (!tiny || line.length <= 5)
         );
@@ -338,10 +353,14 @@ function attachExcerpt(art) {
         layer.classList.add('visible');
     }
     function hide() { layer.classList.remove('visible'); }
+    art.nextQuote=()=>{hide();show()};
+    if(typeof ResizeObserver!=='undefined'){
+        new ResizeObserver(()=>{if(layer.classList.contains('visible') && (words.scrollHeight>art.clientHeight*.8||words.scrollWidth>art.clientWidth*.88))art.nextQuote()}).observe(art);
+    }
     art.addEventListener('pointerenter', event => {
-        if (event.pointerType !== 'touch') show();
+        if(event.pointerType!=='touch' && !art.classList.contains('art-large'))show();
     });
-    art.addEventListener('pointerleave', hide);
+    if(!art.classList.contains('art-large'))art.addEventListener('pointerleave', hide);
     art.addEventListener('focus', () => { if (art.matches(':focus-visible')) show(); });
     art.addEventListener('blur', hide);
     art.addEventListener('pointercancel', hide);
@@ -360,11 +379,19 @@ function openIllustration(art, title) {
     enlarged.classList.remove('art-target');
     enlarged.classList.add('art-large');
     for (const attr of ['role','tabindex','aria-label','aria-haspopup']) enlarged.removeAttribute(attr);
-    $('#art-title').textContent = title;
+    $('#art-title').textContent = art.dataset.caption||title;
     preview.replaceChildren(enlarged);
     enlarged.style.position = "relative";
     attachExcerpt(enlarged);
     viewer.showModal();
+    let pinned=matchMedia('(pointer:coarse)').matches;
+    $('#read-line').onclick=()=>{pinned=true;enlarged.nextQuote()};
+    enlarged.addEventListener('pointerenter',e=>{if(!pinned&&e.pointerType==='mouse')enlarged.nextQuote()});
+    enlarged.addEventListener('pointerleave',()=>{if(!pinned)enlarged.querySelector('.quote-layer').classList.remove('visible')});
+    $('#plain-art').onclick=()=>{pinned=true;enlarged.querySelector('.quote-layer').classList.remove('visible')};
+    if(matchMedia('(pointer:coarse)').matches)enlarged.nextQuote();
+
+
 }
 function enableIllustration(art, title) {
     attachExcerpt(art);
@@ -412,7 +439,15 @@ function decorate(heading,seed,caption,place,interlude){
    const sheet=vintage?5:i%5;
    const tile=vintage?i-125:(Math.floor(i/5)*7+sheet*3)%25;
    const grid=vintage?4:5;
-   const j=(i*3+1)%8;
+   const locations=[
+    [0,2,1,3,2,1,0,1,0,4,3,2,1,2,3,0,4,4,1,0,22,1,1,0,3],
+    [5,6,5,5,5,8,5,7,5,5,6,5,7,5,9,7,5,6,7,8,5,8,5,5,9],
+    [10,11,14,12,10,10,13,10,14,11,12,14,11,13,11,14,11,14,12,11,12,14,11,11,13],
+    [15,17,16,19,18,15,17,16,19,17,19,16,16,18,17,15,17,16,18,17,17,16,19,17,18],
+    [21,20,21,24,21,22,24,21,20,21,22,24,21,20,21,21,24,23,21,22,24,21,20,23,21],
+    [0,24,4,21,24,1,23,24,11,22,7,24,23,14,16,2]
+   ];
+   const j=locations[sheet][tile];
    const position=k=>100*(k*102+1)/(grid*102-100)+'%';
    girl.dataset.picture=sheet+'-'+tile;
    girl.style.backgroundImage=vintage?'url("workshop-chapters.jpg")':'url("season-'+(sheet+1)+'.jpg")';
@@ -420,14 +455,21 @@ function decorate(heading,seed,caption,place,interlude){
    girl.style.setProperty('--art-x',position(tile%grid));
    girl.style.setProperty('--art-y',position(Math.floor(tile/grid)));
    girl.title=seasons[sheet]+' · 点击放大';
-   scene.style.setProperty('--scenery-sheet','url("workshop-scenery-'+(j<4?'a':'b')+'.jpg")');
-   scene.style.setProperty('--scenery-x',j%2?'100%':'0%');
-   scene.style.setProperty('--scenery-y',j%4>=2?'100%':'0%');
+   const setScene=(node,id)=>{
+     node.classList.add('season-scene');
+     node.dataset.scene=id;
+     node.dataset.caption='樱花小径 海湾灯塔 山间玉兰 金色含羞草 春日小镇 晴日沙滩 牵牛花架 向日葵田 夏夜灯会 海边花火 红枫石阶 银杏大道 秋日书院 苹果园 秋湖 雪松林 雪山朝霞 雪中木屋 枝头红莓 冬夜灯火 紫藤花下 蔷薇花园 绣球小路 睡莲池畔 雏菊原野'.split(' ')[id];
+     node.style.setProperty('--scenery-sheet','url("landscapes.jpg")');
+     node.style.setProperty('--scenery-x',(id%5*102+1)*100/410+'%');
+     node.style.setProperty('--scenery-y',(Math.floor(id/5)*102+1)*100/410+'%');
+   };
+   setScene(scene,j);
+   document.querySelectorAll('main .scenery:not(.album .scenery)').forEach(node=>setScene(node,j));
  }
  paint();
  enableIllustration(girl,heading.textContent);
  enableIllustration(scene,'风景画册');
- flip.onclick=()=>{
+  flip.onclick=()=>{
   i=(i+31)%141;paint();
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)girl.animate([{opacity:.4,transform:'rotate(-5deg) scale(.92)'},{opacity:1,transform:'rotate(2deg)'}],{duration:340});
  };
@@ -442,7 +484,7 @@ const current=papers.findIndex(row=>row.id===(new URLSearchParams(location.searc
 const banner=el('banner');
 const albumTitle=banner.querySelector('h1');
 banner.replaceWith(albumTitle);
-decorate(albumTitle,current>=0?88+current:years.includes(requestedYear)?120+years.indexOf(requestedYear):124,current>=0?'20'+papers[current].id.slice(0,2)+' 年 · '+label(papers[current]):'C 语言小工坊  /  4 套试卷 · 32 组程序',null,document.querySelector('#answer .note,#answer.catalog'));
+
 if(current>=0){
  const section=document.querySelector('.lines');
  const landscape=document.createElement('div');
@@ -454,4 +496,5 @@ if(current>=0){
  enableIllustration(landscape,landscapeNames[j]);
  section.previousElementSibling.before(landscape);
 }
+decorate(albumTitle,current>=0?88+current:years.includes(requestedYear)?120+years.indexOf(requestedYear):124,current>=0?'20'+papers[current].id.slice(0,2)+' 年 · '+label(papers[current]):'C 语言小工坊  /  4 套试卷 · 32 组程序',null,document.querySelector('#answer .note,#answer.catalog'));
 </script></body></html>
