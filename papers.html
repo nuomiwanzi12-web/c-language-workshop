@@ -79,7 +79,99 @@ pre{background:var(--dark);color:#fff;padding:1.2rem;border-radius:1.5rem .7rem;
 .catalog a{display:block;padding:.85rem 1.1rem;background:var(--tone);border-radius:1.6rem .75rem;text-decoration:none}
 .catalog h2 a{background:transparent;padding:.2rem}
 .catalog a:hover{background:var(--lime)}
-</style></head><body>
+.chapter-art {
+    display:block; width:min(100%, 12rem); aspect-ratio:3 / 2; flex:none;
+    border:1px solid var(--ink); border-radius:.35rem;
+    background:var(--tone) url("workshop-chapters.jpg") no-repeat;
+    background-size:400% 400%;
+    background-position:var(--art-x) var(--art-y);
+}
+.scenery {
+    position:relative; overflow:hidden; height:clamp(5rem, 15vw, 9rem); margin:1.1rem 0;
+    border:1px solid var(--line); border-radius:.45rem; background:var(--tone);
+}
+.scenery::before {
+    content:""; position:absolute; inset-inline:0; top:50%; aspect-ratio:3 / 2;
+    transform:translateY(-50%); background-image:var(--scenery-sheet);
+    background-size:200% 200%; background-repeat:no-repeat;
+    background-position:var(--scenery-x) var(--scenery-y);
+}
+.vignette {
+    float:right; width:clamp(2.8rem, 6vw, 3.6rem); aspect-ratio:1;
+    margin:-.4rem -.2rem 0 .65rem; pointer-events:none;
+    background:url("chapter-vignettes.jpg") var(--vx) var(--vy) / 400% 400% no-repeat;
+    filter:brightness(1.085) contrast(1.06);
+    mix-blend-mode:multiply;
+    transform:rotate(var(--tilt));
+}
+#art-viewer { padding:0; border:0; border-radius:.7rem; background:var(--paper); color:var(--ink); }
+#art-viewer::backdrop { background:rgb(18 15 27 / .72); }
+#art-viewer[open] { animation:reveal .22s ease-out; }
+#art-viewer form { display:flex; gap:1rem; align-items:center; justify-content:space-between; padding:.6rem .85rem; }
+#art-viewer .art-large {
+    width:min(88vw, 105dvh, 56rem); max-width:none; height:auto; aspect-ratio:3/2;
+    border-radius:0; margin:0; padding:0; cursor:zoom-out; filter:none;
+}
+#art-viewer .chapter-art { width:min(88vw,105dvh,32rem); }
+#art-viewer .art-large img { border-radius:0; transform:none; }
+#art-viewer .scenery::before { transform:translateY(-50%); }
+/* Text stays still while the artwork moves beneath it. */
+.art-target::after { display:none; }
+.art-target,.vignette { position:relative; isolation:isolate; }
+.hero-art { overflow:hidden; }
+.quote-layer {
+    position:absolute; inset:0; z-index:1; display:grid; place-items:center;
+    border-radius:inherit; background:rgb(95 95 95 / 60%); opacity:0;
+    transition:opacity .22s ease; pointer-events:none; overflow:hidden;
+}
+.quote-layer > span {
+    white-space:pre-line; overflow-wrap:anywhere; text-align:center; text-wrap:balance;
+    color:#fff; font-family:"Songti SC",SimSun,serif; font-weight:700;
+    text-shadow:0 1px 3px #17151b,0 0 5px #17151b,0 0 2px #17151b;
+}
+.quote-layer.visible { opacity:1; }
+.vignette { border-radius:44%; }
+.vignette:has(.visible),[data-mode="dark"] .vignette:has(.visible) {
+    filter:none; mix-blend-mode:normal; transform:none; animation:none;
+}
+.vignette .quote-layer > span { font-family:system-ui,sans-serif; }
+
+.album{display:flex;align-items:center;justify-content:space-between;gap:1rem;position:relative;isolation:isolate;overflow:hidden;border-radius:2.8rem .95rem 3rem 1.2rem;padding:1rem clamp(1rem,4vw,3rem);margin:1rem 0 1.6rem;background:var(--tone)}
+.album .scenery{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;z-index:-2;overflow:hidden}
+.album .scenery::before{top:50%;min-height:0}
+.album:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(96deg,var(--tone) 3%,color-mix(in srgb,var(--tone) 95%,transparent) 30%,color-mix(in srgb,var(--tone) 73%,transparent) 49%,transparent 76%);pointer-events:none}
+.album-copy{width:54%;pointer-events:none}
+.album-copy :is(button,a){pointer-events:auto}
+.album-copy :is(h1,h2,h3,h5,.section-title){margin:.3rem 0;line-height:1.4;color:var(--ink);font:700 clamp(1.4rem,3vw,2.1rem)/1.4 Georgia,"Songti SC",serif;overflow-wrap:anywhere}
+.album-copy small{color:var(--green);font-size:.82rem;letter-spacing:.06em;font-weight:bold}
+.album .chapter-art{width:clamp(11rem,29%,16rem);position:relative;overflow:visible;border:4px solid var(--paper);border-radius:47% 53% 41% 59% / 50% 42% 58% 50%;box-shadow:0 4px 16px #25172833;transform:rotate(2deg);transition:transform .35s,border-radius .35s}
+.album .chapter-art:after{content:"✦";position:absolute;display:block;opacity:1;inset:auto auto 0 2%;font-size:1.65rem;color:var(--paper);text-shadow:0 1px 4px #593f62;pointer-events:none;background:none;border:0}
+.album .flip{background:var(--paper);color:var(--green);border:0;border-radius:2em;font:inherit;font-size:.82rem;padding:.3rem .85rem;cursor:pointer;margin:.35rem 0}
+.album .flip:hover{background:var(--lime)}
+.flourish{display:flex;align-items:center;justify-content:center;gap:1rem;margin:1rem auto;max-width:30rem;clear:both}
+.flourish:before,.flourish:after{content:"";height:3px;flex:1;background:radial-gradient(circle,var(--green) 1px,transparent 1.6px) 0 0/10px 3px;opacity:.38}
+.flourish .vignette{display:block;float:none;width:3.9rem;margin:0;cursor:pointer;pointer-events:auto}
+.album+.lesson-opening{display:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.album .chapter-art:hover{transform:translate(var(--shift-x,0px),var(--shift-y,0px)) rotate(-2deg) scale(1.045);border-radius:55% 45% 51% 49%}
+.flourish .vignette:hover{transform:rotate(9deg) scale(1.1)}
+}
+@media(max-width:600px){
+.album{gap:.25rem;padding:.9rem .8rem;border-radius:1.8rem .6rem 2.1rem .7rem;min-height:9rem}
+.album .chapter-art{width:39%;border-width:2px}
+.album-copy{width:58%}
+.album-copy :is(h1,h2,h3,h5,.section-title){font-size:1.24rem}
+.album-copy small{font-size:.73rem;letter-spacing:0}
+.album:before{background:linear-gradient(90deg,var(--tone) 0%,color-mix(in srgb,var(--tone) 90%,transparent) 47%,transparent 88%)}
+}
+@media(prefers-reduced-motion:reduce){.album *{animation:none!important;transition:none!important}}
+.art-target{cursor:zoom-in}#art-viewer .art-large{display:block;background-color:var(--tone)}[data-mode="dark"] .vignette{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}.catalog>.album,.catalog>.flourish{grid-column:1/-1}.catalog .album h2{padding:0}.intermission{border:0;border-radius:2.3rem .75rem 2.3rem 1rem;margin:1.8rem 0;height:clamp(6rem,18vw,11rem)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.intermission::before{transition:transform .38s}.intermission:hover::before{transform:translateY(calc(-50% + var(--shift-y,0px))) scale(1.045)}}
+</style></head><body><dialog id="art-viewer" aria-labelledby="art-title">
+    <form method="dialog"><strong id="art-title"></strong><button autofocus>关闭</button></form>
+    <div id="art-preview"></div>
+</dialog>
+
 <header><a href="./?page=exam">← C 语言小工坊</a><a href="./?page=review">我的重点</a><button id="mode">日夜切换</button></header>
 <main>
 <div id="banner"><div><small>INTRODUCTORY PROGRAMMING　/　2022–2025</small><h1>真题逐行讲解</h1>4 套试卷 · 16 道大题 · 32 组完整程序</div><img src="workshop-color.jpg" alt=""></div>
@@ -141,5 +233,215 @@ if(years.includes(requestedYear)||(!location.hash&&!new URLSearchParams(location
  render(false);
  const toc=el('toc');
  toc.scrollTop=toc.querySelector('[aria-current=true]').offsetTop-50;
+}
+function renderVignette(index) {
+    const x = (index % 4) * 100 / 3;
+    const y = Math.floor(index / 4) * 100 / 3;
+    const tilt = index % 2 ? '6deg' : '-5deg';
+    return `<span class="vignette" aria-hidden="true" style="--vx:${x}%;--vy:${y}%;--tilt:${tilt}"></span>`;
+}
+const $=sel=>document.querySelector(sel);
+const excerpts = [
+    "人往往是需要一定外来束缚的，束缚有时是轨迹、是路引，自由太过，意味着他得自己在毫无头绪的“荒野”里开出一条路来，纯白的雪看多了会雪盲，纯白的前路会让人心盲，得有极坚韧的心志，挨过极大的自我消耗，才能不被“自由”压死。",
+    "心有一隅，房子大的烦恼就只能挤在一隅中，心有四方天地，山大的烦恼也不过是沧海一粟。",
+    "停云霭霭，时雨濛濛；八表同昏，平陆成江。",
+    "每个人心里都有自私，怨恨，阴暗，不平，无法消解的执念，难以言说的愤懑。若灵魂曝光于天日，这世上没有人是圣人，但并不影响我们做一个好人",
+    "父母是我们人生最初的锚，但不是每一条锚链都那么坚不可摧。如果不幸把锚丢了，即便是狂风怒海也要立刻孤身启航，这是没有办法的事情。",
+    "你的名字永刻地底，\n我的灵魂向死而生。",
+    "不要温和地走进那个良夜",
+    "我怎么能够把你来比作夏天？\n你不独比它可爱也比它温婉。",
+    "狂风把五月宠爱的嫩蕊作践，\n夏天出赁的期限又未免太短。",
+    "但是你的长夏永远不会凋落，\n也不会损失你这皎洁的红芳",
+    "或死神夸口你在他影里漂泊，\n当你在不朽的诗里与时同长。",
+    "全世界的水都会重逢\n北冰洋与尼罗河会在湿云中交融\n这古老美丽的比喻让此刻变神圣",
+    "即使漫游\n每一条路也都会带我们归家",
+    "我别无所求\n只想被阳光晒透",
+    "世界越来越美了。我独自一人，却很自在。我别无所求，只想被阳光晒透。我渴望成熟。准备好死去，准备好重生。",
+    "荒谬当道，爱拯救之。",
+    "我对你有无限的耐心，无限的爱，以及无法遏制的欲望。",
+    "世界的绮丽 在我们眼前展开",
+    "可能性是无限\n眼睛是万花筒",
+    "追逐着斑斓\n追逐着幻觉\n追逐着希望\n追逐着沮丧",
+    "月光光\n照地堂",
+    "哗啦啦啦啦啦天在下雨\n哗啦啦啦啦啦云在哭泣\n哗啦啦啦啦啦滴入我的心",
+    "春风一吹想起谁\n我上一次流泪又几岁",
+    "树叶 又要撒落了\n花儿就快要复活了",
+    "花开当折直须摘\n青春最可爱",
+    "每次一想到你\n像雨过天晴",
+    "看见一只蝴蝶\n飞过废墟",
+    "有没有足够回忆能编织成棉被\n有如你臂弯在温暖我的背",
+    "我爱 这种简单的感觉",
+    "快乐像一盘hot and spicy 宫保鸡丁",
+    "谁去明天遇见我\n别让今天叫住我啊",
+    "我管不住我不期待\n管不住自己不愉快",
+    "管不住自己\n一想到你\n就惊天 又动地 地想到爱",
+    "Long night daydreams\nSugar and smoke rings",
+    "I’ve been a fool\nBut\nStrawberries and cigarettes\nAlways taste like you",
+    "第一天 我存在\n第一次能飞起来",
+    "爱是腾空的魔幻\n它总是那么灿烂",
+    "月亮代表我的心",
+    "区区三万天",
+    "The more that you say the less I know\nWherever you stray I follow",
+    "I’m begging for you to take my hand\nWreck my plans that’s my man",
+    "Life was a willow and it bend right to your wind",
+    "有没有跳过一段Tango\n有没有听过或有看过",
+    "我的爱\n停泊在\n无风的海",
+    "有点奇怪\n天使带你来\n叫我期待 重新振作起来",
+    "别让自己后悔\n把眼泪收回\n不跟谁 斗苦斗累",
+    "那份爱没时限\n幸福就在我们之间\n感动得 模糊了 视线",
+    "那憧憬的 一转眼\n一瞬间 就能实现\n在有生之年\nMy only girlfriend"
+];
+const shortLines = ["即使漫游", "我别无所求", "追逐着斑斓", "追逐着幻觉", "追逐着希望", "追逐着沮丧", "月光光", "照地堂", "青春最可爱", "像雨过天晴", "飞过废墟", "管不住自己", "一想到你", "区区三万天", "我的爱", "无风的海", "有点奇怪", "天使带你来", "把眼泪收回", "在有生之年"];
+function attachExcerpt(art) {
+    const tiny = art.classList.contains('vignette');
+    const layer = document.createElement('span');
+    const words = document.createElement('span');
+    layer.className = 'quote-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.append(words);
+    art.append(layer);
+    let last = '';
+    function show() {
+        if (layer.classList.contains('visible')) return;
+        const width = art.clientWidth;
+        const height = art.clientHeight;
+        if (!width || !height) return;
+        const rounded = !art.classList.contains('art-large') && !art.classList.contains('scenery');
+        const room = width * (tiny ? .89 : rounded ? .77 : .86);
+        const limit = height * (tiny ? .84 : rounded ? .64 : .8);
+        const size = tiny ? 12 : Math.max(14, Math.min(20, Math.floor(width / 19)));
+        const leading = tiny ? 1.12 : 1.55;
+        words.style.width = room + 'px';
+        words.style.fontSize = size + 'px';
+        words.style.lineHeight = leading;
+        const rows = Math.max(1, Math.floor(limit / (size * leading)));
+        const columns = Math.max(1, Math.floor(room / size));
+        const capacity = rows * columns;
+        const candidates = (tiny ? shortLines : excerpts).filter(line =>
+            line.split('\n').reduce((sum, part) => sum + Math.ceil(part.length / columns), 0) <= rows
+        );
+        const preferred = candidates.filter(line =>
+            line.length >= Math.min(52, capacity * .36) && (!tiny || line.length <= 5)
+        );
+        const pool = preferred.length > 1 && Math.random() < .85 ? preferred : candidates;
+        const remaining = pool.filter(line => line !== last);
+        if (pool.length && !remaining.length) remaining.push(pool[0]);
+        while (remaining.length) {
+            const index = Math.floor(Math.random() * remaining.length);
+            words.textContent = remaining.splice(index, 1)[0];
+            if (words.scrollHeight <= limit && words.scrollWidth <= Math.ceil(room)) break;
+        }
+        if (!pool.length || words.scrollHeight > limit || words.scrollWidth > Math.ceil(room)) {
+            words.textContent = shortLines.filter(line => line.length === 3 && line !== last)[0];
+        }
+        last = words.textContent;
+        layer.classList.add('visible');
+    }
+    function hide() { layer.classList.remove('visible'); }
+    art.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'touch') show();
+    });
+    art.addEventListener('pointerleave', hide);
+    art.addEventListener('focus', () => { if (art.matches(':focus-visible')) show(); });
+    art.addEventListener('blur', hide);
+    art.addEventListener('pointercancel', hide);
+    if (tiny) art.addEventListener('click', () => {
+        if (layer.classList.contains('visible')) hide();
+        else show();
+    });
+}
+const viewer = $('#art-viewer');
+const preview = $('#art-preview');
+const landscapeNames = ['樱花小径','晴日海湾','溪边绣球','山谷花田','春日果园','紫藤花下','林间瀑布','暮色花海'];
+const hoverMotion = window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+function openIllustration(art, title) {
+    const enlarged = art.cloneNode(true);
+    enlarged.querySelector('.quote-layer')?.remove();
+    enlarged.classList.remove('art-target');
+    enlarged.classList.add('art-large');
+    for (const attr of ['role','tabindex','aria-label','aria-haspopup']) enlarged.removeAttribute(attr);
+    $('#art-title').textContent = title;
+    preview.replaceChildren(enlarged);
+    enlarged.style.position = "relative";
+    attachExcerpt(enlarged);
+    viewer.showModal();
+}
+function enableIllustration(art, title) {
+    attachExcerpt(art);
+    art.classList.add('art-target');
+    art.removeAttribute('aria-hidden');
+    art.setAttribute('role','button');
+    art.setAttribute('aria-haspopup','dialog');
+    art.setAttribute('aria-label','放大查看 · ' + title);
+    art.tabIndex = 0;
+    art.addEventListener('click', () => openIllustration(art, title));
+    art.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) openIllustration(art, title);
+    });
+    art.addEventListener('pointermove', event => {
+        if (!hoverMotion.matches || event.pointerType === 'touch') return;
+        const rect = art.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        art.style.setProperty('--shift-x', x * 12 + 'px');
+        art.style.setProperty('--shift-y', y * -14 + 'px');
+        art.style.setProperty('--pitch', y * -12 + 'deg');
+        art.style.setProperty('--yaw', x * 14 + 'deg');
+    });
+}
+viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+});
+
+preview.addEventListener('click',()=>viewer.close());
+
+function decorate(heading,seed,caption,place,interlude){
+ const album=document.createElement('div');
+ album.className='album';
+ album.innerHTML='<div class="scenery"></div><div class="album-copy"><small></small><button type="button" class="flip">换一幅 ↻</button></div><span class="chapter-art"></span>';
+ const scene=album.firstChild, girl=album.lastChild, flip=album.querySelector('.flip');
+ album.querySelector('small').textContent=caption;
+ if(place)place.prepend(album);else heading.before(album);
+ flip.before(heading);
+ let i=seed%16;
+ function paint(){
+   const j=(i*3+1)%8;
+   girl.style.setProperty('--art-x',i%4*100/3+'%');
+   girl.style.setProperty('--art-y',Math.floor(i/4)*100/3+'%');
+   scene.style.setProperty('--scenery-sheet','url("workshop-scenery-'+(j<4?'a':'b')+'.jpg")');
+   scene.style.setProperty('--scenery-x',j%2?'100%':'0%');
+   scene.style.setProperty('--scenery-y',j%4>=2?'100%':'0%');
+ }
+ paint();
+ enableIllustration(girl,heading.textContent);
+ enableIllustration(scene,'风景画册');
+ flip.onclick=()=>{
+  i=(i+1)%16;paint();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)girl.animate([{opacity:.4,transform:'rotate(-5deg) scale(.92)'},{opacity:1,transform:'rotate(2deg)'}],{duration:340});
+ };
+ const deco=document.createElement('div');deco.className='flourish';deco.innerHTML=renderVignette((seed+5)%14);
+ const sticker=deco.firstChild;sticker.removeAttribute('aria-hidden');sticker.tabIndex=0;sticker.setAttribute('role','button');sticker.setAttribute('aria-label','轻触小画查看摘句');
+ sticker.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sticker.click()}};
+ attachExcerpt(sticker);
+ if(interlude)interlude.before(deco);else album.after(deco);
+}
+
+const current=papers.findIndex(row=>row.id===(new URLSearchParams(location.search).get('question')||location.hash.slice(1)));
+const banner=el('banner');
+const albumTitle=banner.querySelector('h1');
+banner.replaceWith(albumTitle);
+decorate(albumTitle,current>=0?current:requestedYear?Number(requestedYear):12,current>=0?'20'+papers[current].id.slice(0,2)+' 年 · '+label(papers[current]):'C 语言小工坊  /  4 套试卷 · 32 组程序',null,document.querySelector('#answer .note,#answer.catalog'));
+if(current>=0){
+ const section=document.querySelector('.lines');
+ const landscape=document.createElement('div');
+ const j=(current+3)%8;
+ landscape.className='scenery intermission';
+ landscape.style.setProperty('--scenery-sheet','url("workshop-scenery-'+(j<4?'a':'b')+'.jpg")');
+ landscape.style.setProperty('--scenery-x',j%2?'100%':'0%');
+ landscape.style.setProperty('--scenery-y',j%4>=2?'100%':'0%');
+ enableIllustration(landscape,landscapeNames[j]);
+ section.previousElementSibling.before(landscape);
 }
 </script></body></html>
