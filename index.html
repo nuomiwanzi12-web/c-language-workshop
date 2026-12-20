@@ -486,6 +486,36 @@ main.wrap.reading{max-width:860px}
 main.wrap #exam,main.wrap #compare,main.wrap #review{margin-top:0}
 #library h2{margin-top:0}
 @media(prefers-reduced-motion:reduce){.shelves a{transition:none}}
+
+.album{display:flex;align-items:center;justify-content:space-between;gap:1rem;position:relative;isolation:isolate;overflow:hidden;border-radius:2.8rem .95rem 3rem 1.2rem;padding:1rem clamp(1rem,4vw,3rem);margin:1rem 0 1.6rem;background:var(--tone)}
+.album .scenery{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;z-index:-2;overflow:hidden}
+.album .scenery::before{top:50%;min-height:0}
+.album:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(96deg,var(--tone) 3%,color-mix(in srgb,var(--tone) 95%,transparent) 30%,color-mix(in srgb,var(--tone) 73%,transparent) 49%,transparent 76%);pointer-events:none}
+.album-copy{width:54%;pointer-events:none}
+.album-copy :is(button,a){pointer-events:auto}
+.album-copy :is(h1,h2,h3,h5,.section-title){margin:.3rem 0;line-height:1.4;color:var(--ink);font:700 clamp(1.4rem,3vw,2.1rem)/1.4 Georgia,"Songti SC",serif;overflow-wrap:anywhere}
+.album-copy small{color:var(--green);font-size:.82rem;letter-spacing:.06em;font-weight:bold}
+.album .chapter-art{width:clamp(11rem,29%,16rem);position:relative;overflow:visible;border:4px solid var(--paper);border-radius:47% 53% 41% 59% / 50% 42% 58% 50%;box-shadow:0 4px 16px #25172833;transform:rotate(2deg);transition:transform .35s,border-radius .35s}
+.album .chapter-art:after{content:"✦";position:absolute;display:block;opacity:1;inset:auto auto 0 2%;font-size:1.65rem;color:var(--paper);text-shadow:0 1px 4px #593f62;pointer-events:none;background:none;border:0}
+.album .flip{background:var(--paper);color:var(--green);border:0;border-radius:2em;font:inherit;font-size:.82rem;padding:.3rem .85rem;cursor:pointer;margin:.35rem 0}
+.album .flip:hover{background:var(--lime)}
+.flourish{display:flex;align-items:center;justify-content:center;gap:1rem;margin:1rem auto;max-width:30rem;clear:both}
+.flourish:before,.flourish:after{content:"";height:3px;flex:1;background:radial-gradient(circle,var(--green) 1px,transparent 1.6px) 0 0/10px 3px;opacity:.38}
+.flourish .vignette{display:block;float:none;width:3.9rem;margin:0;cursor:pointer;pointer-events:auto}
+.album+.lesson-opening{display:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.album .chapter-art:hover{transform:translate(var(--shift-x,0px),var(--shift-y,0px)) rotate(-2deg) scale(1.045);border-radius:55% 45% 51% 49%}
+.flourish .vignette:hover{transform:rotate(9deg) scale(1.1)}
+}
+@media(max-width:600px){
+.album{gap:.25rem;padding:.9rem .8rem;border-radius:1.8rem .6rem 2.1rem .7rem;min-height:9rem}
+.album .chapter-art{width:39%;border-width:2px}
+.album-copy{width:58%}
+.album-copy :is(h1,h2,h3,h5,.section-title){font-size:1.24rem}
+.album-copy small{font-size:.73rem;letter-spacing:0}
+.album:before{background:linear-gradient(90deg,var(--tone) 0%,color-mix(in srgb,var(--tone) 90%,transparent) 47%,transparent 88%)}
+}
+@media(prefers-reduced-motion:reduce){.album *{animation:none!important;transition:none!important}}
 </style>
 <script>
 const systemMode = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1557,6 +1587,61 @@ function buildPage(){
  }
 }
 buildPage();
+
+function decorate(heading,seed,caption,place,interlude){
+ const album=document.createElement('div');
+ album.className='album';
+ album.innerHTML='<div class="scenery"></div><div class="album-copy"><small></small><button type="button" class="flip">换一幅 ↻</button></div><span class="chapter-art"></span>';
+ const scene=album.firstChild, girl=album.lastChild, flip=album.querySelector('.flip');
+ album.querySelector('small').textContent=caption;
+ if(place)place.prepend(album);else heading.before(album);
+ flip.before(heading);
+ let i=seed%16;
+ function paint(){
+   const j=(i*3+1)%8;
+   girl.style.setProperty('--art-x',i%4*100/3+'%');
+   girl.style.setProperty('--art-y',Math.floor(i/4)*100/3+'%');
+   scene.style.setProperty('--scenery-sheet','url("workshop-scenery-'+(j<4?'a':'b')+'.jpg")');
+   scene.style.setProperty('--scenery-x',j%2?'100%':'0%');
+   scene.style.setProperty('--scenery-y',j%4>=2?'100%':'0%');
+ }
+ paint();
+ enableIllustration(girl,heading.textContent);
+ enableIllustration(scene,'风景画册');
+ flip.onclick=()=>{
+  i=(i+1)%16;paint();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)girl.animate([{opacity:.4,transform:'rotate(-5deg) scale(.92)'},{opacity:1,transform:'rotate(2deg)'}],{duration:340});
+ };
+ const deco=document.createElement('div');deco.className='flourish';deco.innerHTML=renderVignette((seed+5)%14);
+ const sticker=deco.firstChild;sticker.removeAttribute('aria-hidden');sticker.tabIndex=0;sticker.setAttribute('role','button');sticker.setAttribute('aria-label','轻触小画查看摘句');
+ sticker.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sticker.click()}};
+ attachExcerpt(sticker);
+ if(interlude)interlude.before(deco);else album.after(deco);
+}
+
+function illustrateBranch(){
+ const key=new URLSearchParams(location.search).get('page')||'home';
+ if(key==='home'||$('.hero'))return;
+ const index=lessons.findIndex(([id])=>key===id||key.startsWith(id+'-'));
+ const chapter=lessons[index];
+ const n=chapter?topicDetails[chapter[0]].findIndex((_,i)=>key===chapter[0]+'-'+(i+1)):-1;
+ const seed=index>=0?(index+(n>=0?3*(n+1):n+1))%16:({'roadmap':14,'review':7,'array-demo':6,'exam':4,'compare':15,'lessons':2}[key]??examNotes.findIndex(row=>'exam-'+row[1]===key)+1);
+ const heading=$('main .lesson-opening h3,main .section-opening h2,main .topic h5,main h2');
+ if(!heading)return;
+ const wrap=heading.closest('.lesson-opening,.section-opening');
+ if(wrap){
+   wrap.querySelector('.chapter-art')?.remove();
+   wrap.className='album-intro';
+ }
+ const host=wrap?wrap.parentElement:heading.parentElement;
+ if(key==='lessons')heading.parentElement.querySelector('p')?.remove();
+ if(key.startsWith('exam-')){const refs=heading.querySelector('small');if(refs)heading.after(refs);}
+ const extra=$('main .topic .vignette');if(extra)extra.remove();
+ const middle=$('main .margin-note,main .page-turn,main .chapter-checklist,main #review-list,main #exam-list,main .table-wrap,main #boxes');
+ decorate(heading,seed,chapter?'CHAPTER  '+String(index+1).padStart(2,'0')+'  /  '+(n>=0?chapter[1]:'C 语言小工坊'):'C 语言小工坊  /  学习手账',host,middle);
+}
+illustrateBranch();
+
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 </script>
 </body>
