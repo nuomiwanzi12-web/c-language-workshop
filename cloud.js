@@ -56,7 +56,7 @@ const workshopStore=(()=>{
   const db=supabase.createClient(config.url,config.key,{auth:{storageKey:'cw:session',detectSessionInUrl:false}});
   const dialog=document.createElement('dialog');
   dialog.id='cwLogin';
-  dialog.innerHTML='<button type="button" id="cwClose" aria-label="关闭">×</button><h2>学习账号</h2><p id="cwStatus" role="status"></p><form id="cwForm"><label>邮箱<input name="email" type="email" required autocomplete="email"></label><label>密码<input name="password" type="password" required autocomplete="current-password"></label><p>仅限项目成员邮箱注册。首次使用请另设学习密码，点「注册」，查收确认邮件后再登录。请使用至少 8 位的独立密码。</p><label><input type="checkbox" name="bring" checked> 首次登录时合并本机的学习记录</label><p>登录后，已学章节和重点会保存在此账号的 Supabase 数据库。退出后显示本机访客记录。</p><button value="login">登录</button> <button value="register">注册</button></form><div id="cwMember" hidden><p id="cwEmail"></p><p>联网时自动同步。手机和电脑请登录同一邮箱。离线修改会在恢复连接后提交。</p><button id="cwNow">立即同步</button> <button id="cwOut">退出本机登录</button></div>';
+  dialog.innerHTML='<button type="button" id="cwClose" aria-label="关闭">×</button><h2>学习账号</h2><p id="cwStatus" role="status"></p><form id="cwForm"><label>邮箱<input name="email" type="email" required autocomplete="email"></label><label>密码<input name="password" type="password" required autocomplete="current-password"></label><p>仅限项目成员邮箱注册。首次使用请另设学习密码，点「注册」，查收确认邮件后再登录。请使用至少 8 位的独立密码。</p><label><input type="checkbox" name="bring" checked> 首次登录时合并本机的学习记录</label><p>登录后，已学章节、重点、笔记和问题（含回答）会保存在此账号的 Supabase 数据库。退出后显示本机访客记录。</p><button value="login">登录</button> <button value="register">注册</button></form><div id="cwMember" hidden><p id="cwEmail"></p><p>联网时自动同步。手机和电脑请登录同一邮箱。离线修改会在恢复连接后提交。</p><button id="cwNow">立即同步</button> <button id="cwOut">退出本机登录</button></div>';
   document.body.append(dialog);
   const get=k=>document.getElementById(k),form=get('cwForm'),member=get('cwMember');
   const launch=document.createElement('button');
@@ -68,7 +68,7 @@ const workshopStore=(()=>{
   const status=(msg,short)=>{get('cwStatus').textContent=msg;if(short)launch.textContent=short};
   let busy=false,timer;
   function later(){clearTimeout(timer);timer=setTimeout(sync,450)}
-  request=later;
+  request=later;window.addEventListener('bookchange',later);
   const check=r=>{if(r.error)throw r.error;return r.data};
   async function sync(){
    if(!owner||busy||localStorage.getItem(profile)!==owner)return;
@@ -80,6 +80,7 @@ const workshopStore=(()=>{
     }
     form.hidden=true;member.hidden=false;get('cwEmail').textContent=session.user.email;
     status('正在合并学习记录…','同步中…');
+    await window.studyBook?.sync(db,owner);
     const pending=Object.keys(localStorage).filter(k=>k.startsWith(dirty)).map(k=>[k,localStorage.getItem(k)]);
     if(pending.length){
      check(await db.from('workshop_marks').upsert(pending.map(([k,v])=>({owner,item:k.slice(dirty.length),enabled:JSON.parse(v).on})),{onConflict:'owner,item'}));
@@ -88,6 +89,7 @@ const workshopStore=(()=>{
     const rows=check(await db.from('workshop_marks').select('item,enabled').eq('owner',owner));
     if(localStorage.getItem(profile)!==owner)return;
     if(Object.keys(localStorage).some(k=>k.startsWith(dirty))){later();return}
+    if(window.studyBook?.editing()){status('正在编辑，暂缓刷新页面','编辑中');return}
     const changed=merge(rows);
     if(changed){
      const y=scrollY;sessionStorage.setItem('cw:scroll',String(y));location.reload();return
@@ -112,7 +114,7 @@ const workshopStore=(()=>{
      if(form.elements.bring.checked && !localStorage.getItem('cw:guestClaimed')){
       const guest=[...readSnapshot('')];
       if(guest.length)check(await db.from('workshop_marks').upsert(guest.map(item=>({owner:uid,item,enabled:true})),{onConflict:'owner,item',ignoreDuplicates:true}));
-      if(guest.length)localStorage.setItem('cw:guestClaimed','1')
+      if(window.studyBook?.importGuest(uid)||guest.length)localStorage.setItem('cw:guestClaimed','1')
      }
      localStorage.setItem(pre+'joined','1')
     }
