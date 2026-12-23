@@ -145,6 +145,6 @@ const workshopStore=(()=>{
   if(confirmed||authError||new URLSearchParams(location.search).get('page')==='account')dialog.showModal()}
  }
  window.addEventListener('pageshow',e=>{if(e.persisted && (localStorage.getItem(profile)||'')!==owner)location.reload()});
- window.addEventListener('load',start);
+ window.addEventListener('DOMContentLoaded',start);
  return {getItem:k=>localStorage.getItem(prefix+k),setItem:put,removeItem:k=>put(k,null)}
 })();
