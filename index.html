@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<script src="cloud-config.js"></script>
+<script defer src="supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"></script>
+<script src="cloud.js"></script>
+<style>
+#cwLogin{max-width:min(90vw,26rem);border:1px solid var(--line);border-radius:1.8rem;padding:1.5rem;background:var(--paper,#fff);color:var(--ink,#263142)}
+#cwLogin::backdrop{background:#14284480}#cwLogin input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;font:inherit;border:1px solid currentColor;border-radius:.8rem;padding:.6rem;margin:.4rem 0 1rem;color:inherit;background:transparent}
+#cwOpen,#cwLogin button{border:1px solid currentColor;border-radius:1.5rem;padding:.45rem 1rem;cursor:pointer;background:var(--b,#e1f5ed);color:inherit}#cwOpen{margin:.6rem 0}#cwClose{float:right}#cwLogin [hidden]{display:none!important}
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="中文 C 语言零基础教程，从第一行代码到指针、文件和小项目。">
@@ -768,7 +776,7 @@ button[data-point]:hover{transform:translateY(-2px)}
 button[data-point][aria-pressed=true],#tips button[data-point][aria-pressed=true]{background:#ffe097;color:#533512}
 .reason[data-picked],.tipcard[data-picked],.topic[data-picked]{box-shadow:inset 4px 0 #d89a34}
 </style><script>
-function pointSaved(k){try{return localStorage.getItem('cw-point-'+k)==='1'}catch{return false}}
+function pointSaved(k){try{return workshopStore.getItem('cw-point-'+k)==='1'}catch{return false}}
 function paintPoint(b){
  const on=pointSaved(b.dataset.point);
  b.setAttribute('aria-pressed',String(on));
@@ -779,7 +787,7 @@ function refreshPoints(){document.querySelectorAll('[data-point]').forEach(paint
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-point]');if(!b)return;
  const k=b.dataset.point;
- try{if(pointSaved(k))localStorage.removeItem('cw-point-'+k);else localStorage.setItem('cw-point-'+k,'1')}
+ try{if(pointSaved(k))workshopStore.removeItem('cw-point-'+k);else workshopStore.setItem('cw-point-'+k,'1')}
  catch{b.textContent='无法保存，请检查浏览器存储';return}
  refreshPoints();
 });
@@ -1370,7 +1378,7 @@ function examLink(key){
 const markedNotes=new Set();
 function noteHead(title,id){
     let on=false;
-    try{on=localStorage.getItem('c-note-'+id)==='true'}catch{}
+    try{on=workshopStore.getItem('c-note-'+id)==='true'}catch{}
     if(on) markedNotes.add(id);
     return `<div class="note-head"><strong>${title}</strong><button type="button" class="star-note" data-note="${id}" aria-pressed="${on}">${on?'★ 已标记':'☆ 标重点'}</button></div>`;
 }
@@ -1408,7 +1416,7 @@ function renderChecklist(topics) {
 const storageKey = 'c-workshop-progress-v1';
 let completed = new Set();
 try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const saved = JSON.parse(workshopStore.getItem(storageKey) || '[]');
     if (Array.isArray(saved)) {
         completed = new Set(saved.filter((id) => lessons.some(([key]) => key === id)));
     }
@@ -1537,7 +1545,7 @@ $('#chapters').addEventListener('click', async (event) => {
     if (button.classList.contains('done')) {
         if (completed.has(article.id)) completed.delete(article.id);
         else completed.add(article.id);
-        try { localStorage.setItem(storageKey, JSON.stringify([...completed])); } catch {}
+        try { workshopStore.setItem(storageKey, JSON.stringify([...completed])); } catch {}
         button.setAttribute('aria-pressed',String(completed.has(article.id)));
         button.textContent=completed.has(article.id)?'已学完 · 点击取消':'标记学完';
         return;
@@ -1549,7 +1557,7 @@ $('#chapters').addEventListener('click', async (event) => {
         button.closest('.margin-note,.pitfall').classList.toggle('starred',on);
         if(on)markedNotes.add(button.dataset.note);else markedNotes.delete(button.dataset.note);
         if ($("#review-list")) renderReview();
-        try{localStorage.setItem('c-note-'+button.dataset.note,String(on))}catch{}
+        try{workshopStore.setItem('c-note-'+button.dataset.note,String(on))}catch{}
         return;
     }
     const snippet = button.classList.contains('snippet');
@@ -4128,12 +4136,12 @@ var qrcode = function() {
 function transferPage(lib){
 const chapters=["hello", "types", "io", "operators", "branch", "loops", "arrays", "strings", "functions", "pointers", "structs", "memory", "files", "project", "linked"], keys=["c-note-hello-1", "c-note-hello-2", "c-note-hello-3", "c-note-hello-4", "c-note-hello-5", "c-note-types-1", "c-note-types-2", "c-note-types-3", "c-note-types-4", "c-note-types-5", "c-note-io-1", "c-note-io-2", "c-note-io-3", "c-note-io-4", "c-note-operators-1", "c-note-operators-2", "c-note-operators-3", "c-note-operators-4", "c-note-branch-1", "c-note-branch-2", "c-note-branch-3", "c-note-branch-4", "c-note-loops-1", "c-note-loops-2", "c-note-loops-3", "c-note-loops-4", "c-note-arrays-1", "c-note-arrays-2", "c-note-arrays-3", "c-note-arrays-4", "c-note-strings-1", "c-note-strings-2", "c-note-strings-3", "c-note-strings-4", "c-note-functions-1", "c-note-functions-2", "c-note-functions-3", "c-note-functions-4", "c-note-pointers-1", "c-note-pointers-2", "c-note-pointers-3", "c-note-pointers-4", "c-note-structs-1", "c-note-structs-2", "c-note-structs-3", "c-note-memory-1", "c-note-memory-2", "c-note-memory-3", "c-note-files-1", "c-note-files-2", "c-note-files-3", "c-note-files-4", "c-note-files-5", "c-note-files-6", "c-note-files-7", "c-note-files-8", "c-note-files-9", "c-note-files-10", "c-note-files-11", "c-note-files-12", "c-note-files-13", "c-note-files-14", "c-note-files-15", "c-note-files-16", "c-note-project-1", "c-note-project-2", "c-note-project-3", "c-note-linked-1", "c-note-linked-2", "c-note-linked-3", "c-note-linked-4", "c-note-linked-5", "c-note-linked-6", "c-note-linked-7", "c-note-linked-8", "c-note-linked-9", "c-note-linked-10", "c-note-hello", "c-note-types", "c-note-io", "c-note-operators", "c-note-branch", "c-note-loops", "c-note-arrays", "c-note-strings", "c-note-functions", "c-note-pointers", "c-note-structs", "c-note-memory", "c-note-files", "c-note-project", "c-note-linked", "cw-point-course-hello-1", "cw-point-course-hello-2", "cw-point-course-hello-3", "cw-point-course-hello-4", "cw-point-course-hello-5", "cw-point-course-types-1", "cw-point-course-types-2", "cw-point-course-types-3", "cw-point-course-types-4", "cw-point-course-types-5", "cw-point-course-io-1", "cw-point-course-io-2", "cw-point-course-io-3", "cw-point-course-io-4", "cw-point-course-operators-1", "cw-point-course-operators-2", "cw-point-course-operators-3", "cw-point-course-operators-4", "cw-point-course-branch-1", "cw-point-course-branch-2", "cw-point-course-branch-3", "cw-point-course-branch-4", "cw-point-course-loops-1", "cw-point-course-loops-2", "cw-point-course-loops-3", "cw-point-course-loops-4", "cw-point-course-arrays-1", "cw-point-course-arrays-2", "cw-point-course-arrays-3", "cw-point-course-arrays-4", "cw-point-course-strings-1", "cw-point-course-strings-2", "cw-point-course-strings-3", "cw-point-course-strings-4", "cw-point-course-functions-1", "cw-point-course-functions-2", "cw-point-course-functions-3", "cw-point-course-functions-4", "cw-point-course-pointers-1", "cw-point-course-pointers-2", "cw-point-course-pointers-3", "cw-point-course-pointers-4", "cw-point-course-structs-1", "cw-point-course-structs-2", "cw-point-course-structs-3", "cw-point-course-memory-1", "cw-point-course-memory-2", "cw-point-course-memory-3", "cw-point-course-files-1", "cw-point-course-files-2", "cw-point-course-files-3", "cw-point-course-files-4", "cw-point-course-files-5", "cw-point-course-files-6", "cw-point-course-files-7", "cw-point-course-files-8", "cw-point-course-files-9", "cw-point-course-files-10", "cw-point-course-files-11", "cw-point-course-files-12", "cw-point-course-files-13", "cw-point-course-files-14", "cw-point-course-files-15", "cw-point-course-files-16", "cw-point-course-project-1", "cw-point-course-project-2", "cw-point-course-project-3", "cw-point-course-linked-1", "cw-point-course-linked-2", "cw-point-course-linked-3", "cw-point-course-linked-4", "cw-point-course-linked-5", "cw-point-course-linked-6", "cw-point-course-linked-7", "cw-point-course-linked-8", "cw-point-course-linked-9", "cw-point-course-linked-10", "cw-point-exam-01-1a-0", "cw-point-exam-01-1a-1", "cw-point-exam-01-1a-2", "cw-point-exam-01-1a-3", "cw-point-exam-01-1b-0", "cw-point-exam-01-1b-1", "cw-point-exam-01-1b-2", "cw-point-exam-01-1c-0", "cw-point-exam-01-1c-1", "cw-point-exam-01-1c-2", "cw-point-exam-01-2a-0", "cw-point-exam-01-2a-1", "cw-point-exam-01-2a-2", "cw-point-exam-01-2b-0", "cw-point-exam-01-2b-1", "cw-point-exam-01-2b-2", "cw-point-exam-01-3-0", "cw-point-exam-01-3-1", "cw-point-exam-01-3-2", "cw-point-exam-01-3-3", "cw-point-exam-01-4a-0", "cw-point-exam-01-4a-1", "cw-point-exam-01-4a-2", "cw-point-exam-01-4b-0", "cw-point-exam-01-4b-1", "cw-point-exam-01-4b-2", "cw-point-exam-12-1a-0", "cw-point-exam-12-1a-1", "cw-point-exam-12-1a-2", "cw-point-exam-12-1a-3", "cw-point-exam-12-1b-0", "cw-point-exam-12-1b-1", "cw-point-exam-12-1b-2", "cw-point-exam-12-1c-0", "cw-point-exam-12-1c-1", "cw-point-exam-12-1c-2", "cw-point-exam-12-2a-0", "cw-point-exam-12-2a-1", "cw-point-exam-12-2a-2", "cw-point-exam-12-2b-0", "cw-point-exam-12-2b-1", "cw-point-exam-12-2b-2", "cw-point-exam-12-3-0", "cw-point-exam-12-3-1", "cw-point-exam-12-3-2", "cw-point-exam-12-3-3", "cw-point-exam-12-4a-0", "cw-point-exam-12-4a-1", "cw-point-exam-12-4a-2", "cw-point-exam-12-4b-0", "cw-point-exam-12-4b-1", "cw-point-exam-12-4b-2", "cw-point-exam-22-1a-0", "cw-point-exam-22-1a-1", "cw-point-exam-22-1a-2", "cw-point-exam-22-1b-0", "cw-point-exam-22-1b-1", "cw-point-exam-22-1b-2", "cw-point-exam-22-1c-0", "cw-point-exam-22-1c-1", "cw-point-exam-22-1c-2", "cw-point-exam-22-1d-0", "cw-point-exam-22-1d-1", "cw-point-exam-22-1d-2", "cw-point-exam-22-2a-0", "cw-point-exam-22-2a-1", "cw-point-exam-22-2a-2", "cw-point-exam-22-2bc-0", "cw-point-exam-22-2bc-1", "cw-point-exam-22-2bc-2", "cw-point-exam-22-2bc-3", "cw-point-exam-22-3a-0", "cw-point-exam-22-3a-1", "cw-point-exam-22-3a-2", "cw-point-exam-22-3b-0", "cw-point-exam-22-3b-1", "cw-point-exam-22-3b-2", "cw-point-exam-22-3c-0", "cw-point-exam-22-3c-1", "cw-point-exam-22-4-0", "cw-point-exam-22-4-1", "cw-point-exam-22-4-2", "cw-point-exam-23-1a-0", "cw-point-exam-23-1a-1", "cw-point-exam-23-1a-2", "cw-point-exam-23-1a-3", "cw-point-exam-23-1a-4", "cw-point-exam-23-1b-0", "cw-point-exam-23-1b-1", "cw-point-exam-23-1b-2", "cw-point-exam-23-1c-0", "cw-point-exam-23-1c-1", "cw-point-exam-23-1c-2", "cw-point-exam-23-1c-3", "cw-point-exam-23-2a-0", "cw-point-exam-23-2a-1", "cw-point-exam-23-2b-0", "cw-point-exam-23-2b-1", "cw-point-exam-23-3-0", "cw-point-exam-23-3-1", "cw-point-exam-23-3-2", "cw-point-exam-23-3-3", "cw-point-exam-23-4a-0", "cw-point-exam-23-4a-1", "cw-point-exam-23-4a-2", "cw-point-exam-23-4b-0", "cw-point-exam-23-4b-1", "cw-point-exam-23-4b-2", "cw-point-exam-24-1a-0", "cw-point-exam-24-1a-1", "cw-point-exam-24-1a-2", "cw-point-exam-24-1a-3", "cw-point-exam-24-1b-0", "cw-point-exam-24-1b-1", "cw-point-exam-24-1b-2", "cw-point-exam-24-1c-0", "cw-point-exam-24-1c-1", "cw-point-exam-24-1c-2", "cw-point-exam-24-1c-3", "cw-point-exam-24-2a-0", "cw-point-exam-24-2a-1", "cw-point-exam-24-2a-2", "cw-point-exam-24-2bc-0", "cw-point-exam-24-2bc-1", "cw-point-exam-24-2bc-2", "cw-point-exam-24-3-0", "cw-point-exam-24-3-1", "cw-point-exam-24-3-2", "cw-point-exam-24-3-3", "cw-point-exam-24-3-4", "cw-point-exam-24-3-5", "cw-point-exam-24-4-0", "cw-point-exam-24-4-1", "cw-point-exam-24-4-2", "cw-point-exam-24-4-3", "cw-point-exam-24-4-4", "cw-point-exam-24-4-5", "cw-point-exam-24-4-6", "cw-point-exam-25-1ab-0", "cw-point-exam-25-1ab-1", "cw-point-exam-25-1ab-2", "cw-point-exam-25-1cd-0", "cw-point-exam-25-1cd-1", "cw-point-exam-25-1cd-2", "cw-point-exam-25-1cd-3", "cw-point-exam-25-2-0", "cw-point-exam-25-2-1", "cw-point-exam-25-2-2", "cw-point-exam-25-2-3", "cw-point-exam-25-2-4", "cw-point-exam-25-2-5", "cw-point-exam-25-3a-0", "cw-point-exam-25-3a-1", "cw-point-exam-25-3a-2", "cw-point-exam-25-3a-3", "cw-point-exam-25-3b-0", "cw-point-exam-25-3b-1", "cw-point-exam-25-3b-2", "cw-point-exam-25-3b-3", "cw-point-exam-25-3b-4", "cw-point-exam-25-3b-5", "cw-point-exam-25-3b-6", "cw-point-exam-25-3c-0", "cw-point-exam-25-3c-1", "cw-point-exam-25-3c-2", "cw-point-exam-25-4-0", "cw-point-exam-25-4-1", "cw-point-exam-25-4-2", "cw-point-exam-25-4-3", "cw-point-exam-25-4-4", "cw-point-exam-25-4-5", "cw-point-exam-25-4-6", "cw-point-tip-0", "cw-point-tip-1", "cw-point-tip-2", "cw-point-tip-3", "cw-point-tip-4", "cw-point-tip-5", "cw-point-tip-6", "cw-point-tip-7", "cw-point-tip-8", "cw-point-tip-9", "cw-point-tip-10", "cw-point-tip-11", "cw-point-tip-12", "cw-point-tip-13", "cw-point-tip-14", "cw-point-tip-15", "cw-point-tip-16", "cw-point-tip-17", "cw-point-tip-18", "cw-point-tip-19", "cw-point-tip-20", "cw-point-tip-21", "cw-point-tip-22", "cw-point-tip-23", "cw-point-tip-24", "cw-point-tip-25", "cw-point-tip-26", "cw-point-tip-27", "cw-point-tip-28", "cw-point-tip-29", "cw-point-tip-30", "cw-point-tip-31", "cw-point-tip-32", "cw-point-tip-33", "cw-point-tip-34", "cw-point-tip-35", "cw-point-tip-36", "cw-point-tip-37", "cw-point-tip-38", "cw-point-tip-39", "cw-point-tip-40", "cw-point-tip-41", "cw-point-tip-42", "cw-point-tip-43", "cw-point-tip-44", "cw-point-tip-45", "cw-point-tip-46", "cw-point-tip-47", "cw-point-tip-48", "cw-point-tip-49", "cw-point-tip-50", "cw-point-tip-51", "cw-point-tip-52", "cw-point-tip-53", "cw-point-tip-54", "cw-point-tip-55", "cw-point-tip-56", "cw-point-tip-57", "cw-point-tip-58", "cw-point-tip-59", "cw-point-tip-60", "cw-point-tip-61", "cw-point-tip-62", "cw-point-tip-63", "cw-point-tip-64"], alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const base='https://nuomiwanzi12-web.github.io/c-language-workshop/?page=transfer#v1.';
-lib.innerHTML='<h2 class="section-title">手机同步</h2><div id="transferBox"><p>这里可以手动合并两台设备的已学章节和全部重点。每次有新进度，请在进度较新的设备重新生成链接。取消的标记不会传到另一台设备。</p><div id="preview"></div><section><h3>从这台设备带走进度</h3><p id="localSummary"></p><div id="qrHere"></div><p>用手机相机扫码，在常用浏览器打开，再点「合并到这台设备」。也可以把链接发给自己。链接含学习记录，请勿公开分享。</p><textarea id="sendLink" readonly rows="3" aria-label="本机进度链接"></textarea><button id="copySync">复制进度链接</button><button id="regen">重新生成</button><p id="copyStatus" role="status"></p></section><section><h3>从另一台设备接收</h3><p>直接打开进度链接即可预览。若链接在其他应用里打开，也可以把它粘贴到这里。</p><textarea id="receive" rows="3" placeholder="粘贴另一台设备的进度链接" aria-label="接收进度链接"></textarea><button id="inspectSync">预览合并</button></section></div>';
+lib.innerHTML='<h2 class="section-title">手机同步</h2><div id="transferBox"><p>登录同一学习账号后，联网时会自动同步已学章节和重点，包括取消标记。下面的扫码和链接用于手动合并，只添加缺少的记录。</p><div id="preview"></div><section><h3>从这台设备带走进度</h3><p id="localSummary"></p><div id="qrHere"></div><p>用手机相机扫码，在常用浏览器打开，再点「合并到这台设备」。也可以把链接发给自己。链接含学习记录，请勿公开分享。</p><textarea id="sendLink" readonly rows="3" aria-label="本机进度链接"></textarea><button id="copySync">复制进度链接</button><button id="regen">重新生成</button><p id="copyStatus" role="status"></p></section><section><h3>从另一台设备接收</h3><p>直接打开进度链接即可预览。若链接在其他应用里打开，也可以把它粘贴到这里。</p><textarea id="receive" rows="3" placeholder="粘贴另一台设备的进度链接" aria-label="接收进度链接"></textarea><button id="inspectSync">预览合并</button></section></div>';
 const by=id=>document.getElementById(id);
 function state(){
- const list=JSON.parse(localStorage.getItem(storageKey)||'[]');
+ const list=JSON.parse(workshopStore.getItem(storageKey)||'[]');
  if(!Array.isArray(list))throw Error();
- return [...chapters.map(k=>list.includes(k)),...keys.map(k=>localStorage.getItem(k)===(k.startsWith('c-note-')?'true':'1'))];
+ return [...chapters.map(k=>list.includes(k)),...keys.map(k=>workshopStore.getItem(k)===(k.startsWith('c-note-')?'true':'1'))];
 }
 const count=bits=>bits.filter(Boolean).length;
 const summary=bits=>count(bits.slice(0,15))+' 章已学完，'+count(bits.slice(15))+' 条重点';
@@ -4169,10 +4177,10 @@ function preview(url){
  catch{by('mergeSync').disabled=true;by('diff').textContent='无法读取本机进度，请检查浏览器存储。'}
  by('mergeSync').onclick=()=>{
  try{
- const old=state(),list=new Set(JSON.parse(localStorage.getItem(storageKey)||'[]'));
+ const old=state(),list=new Set(JSON.parse(workshopStore.getItem(storageKey)||'[]'));
  chapters.forEach((k,i)=>{if(bits[i])list.add(k)});
- localStorage.setItem(storageKey,JSON.stringify([...list]));
- keys.forEach((k,i)=>{if(bits[i+15]&&!old[i+15])localStorage.setItem(k,k.startsWith('c-note-')?'true':'1')});
+ workshopStore.setItem(storageKey,JSON.stringify([...list]));
+ keys.forEach((k,i)=>{if(bits[i+15]&&!old[i+15])workshopStore.setItem(k,k.startsWith('c-note-')?'true':'1')});
  const now=state();if(bits.some((v,i)=>v&&!now[i]))throw Error();
  by('incoming').innerHTML='<h3>已合并 · '+summary(now)+'</h3><a href="?page=lessons">查看课程</a><a href="?page=review">重点复习</a>';
  outgoing();
@@ -4212,7 +4220,7 @@ function buildPage(){
    card('lessons','逐课学习','15 章 · 77 个知识点 · 已学完 '+completed.size+' 章')+
    card('tips','做题技巧','看英文选写法 · 65 张技巧卡与 16 道自测')+card('exam','历年考点','六套试卷考点分布与高频题型')+
    card('papers','真题逐行讲解','选年份和题号，逐行读懂程序')+
-   card('transfer','手机同步','扫码或复制链接 · 合并进度和重点')+card('review','重点复习','已标记 '+allCount()+' 条笔记')+
+   card('transfer','手机同步','账号自动同步 · 也可扫码合并')+card('review','重点复习','已标记 '+allCount()+' 条笔记')+
    card('compare','易混点速查','查语法差异和常见错误')+
    card('array-demo','数组演示','逐步执行循环，观察下标变化'));
  }else if(page==='lessons'){
