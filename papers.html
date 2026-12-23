@@ -278,12 +278,37 @@ header #choose-paint{padding:.4rem}
 }
 .original,.guided{margin:1rem 0;padding:1rem 1.2rem;border-radius:20px;background:color-mix(in srgb,currentColor 5%,transparent);min-width:0}.original summary{cursor:pointer;font-weight:700}.original pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94rem;line-height:1.65}.guided p{margin:.4em 0;line-height:1.9}.guided b{display:block}.guided p+p{border-top:1px dashed color-mix(in srgb,currentColor 20%,transparent);padding-top:.65em;margin-top:.65em}
 .readingAid{min-width:0;overflow-wrap:anywhere}.readingAid .original pre{max-height:30rem;overflow:auto;line-height:1.94;tab-size:4}.readingAid mark{border-radius:.32em;padding:.09em .16em;background:#ffe49b;color:#452b19;box-decoration-break:clone;-webkit-box-decoration-break:clone}.readingAid .signal{text-decoration:none;font:inherit;color:inherit}.readingAid .signal:hover mark,.readingAid .signal:focus mark{background:#a8efdb;color:#153d38}.readingAid .reason{padding:1rem 1.25rem;margin:.8rem 0;background:var(--b);border-radius:22px 12px 26px 14px;scroll-margin:6rem}.readingAid .reason:nth-child(even){background:var(--d)}.readingAid .reason:focus{outline:3px solid currentColor;outline-offset:-3px}.readingAid h4{margin:.55em 0;line-height:1.85;white-space:normal}.readingAid .reason code{display:block;padding:.75rem;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#20354a;color:#f6f8ff}.reason p{margin:.65rem 0 0}.backword{float:right;font-size:.9rem}.readingAid [hidden]{display:none!important}@media print{.readingAid .original pre{max-height:none}.backword{display:none}}
-</style></head><body><dialog id="art-viewer" aria-labelledby="art-title">
+</style><style>
+.pointhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.pointhead h5{margin:0}
+button[data-point],#tips button[data-point]{font:inherit;font-size:.88rem;border-radius:2em;padding:.4em .9em;background:var(--c);color:inherit;border:1px solid currentColor;cursor:pointer;transition:transform .16s}
+button[data-point]:hover{transform:translateY(-2px)}
+button[data-point][aria-pressed=true],#tips button[data-point][aria-pressed=true]{background:#ffe097;color:#533512}
+.reason[data-picked],.tipcard[data-picked],.topic[data-picked]{box-shadow:inset 4px 0 #d89a34}
+</style><script>
+function pointSaved(k){try{return localStorage.getItem('cw-point-'+k)==='1'}catch{return false}}
+function paintPoint(b){
+ const on=pointSaved(b.dataset.point);
+ b.setAttribute('aria-pressed',String(on));
+ b.textContent=on?'★ 已标记':'☆ 标重点';
+ b.closest('.reason,.topic,.tipcard')?.toggleAttribute('data-picked',on);
+}
+function refreshPoints(){document.querySelectorAll('[data-point]').forEach(paintPoint)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-point]');if(!b)return;
+ const k=b.dataset.point;
+ try{if(pointSaved(k))localStorage.removeItem('cw-point-'+k);else localStorage.setItem('cw-point-'+k,'1')}
+ catch{b.textContent='无法保存，请检查浏览器存储';return}
+ refreshPoints();
+});
+window.addEventListener('pageshow',refreshPoints);
+window.addEventListener('storage',refreshPoints);
+</script></head><body><dialog id="art-viewer" aria-labelledby="art-title">
     <form method="dialog"><strong id="art-title"></strong><button type="button" id="plain-art">看原图</button><button type="button" id="read-line">换一句</button><button autofocus>关闭</button></form>
     <div id="art-preview"></div>
 </dialog>
 
-<header><a href="./?page=exam">← C 语言小工坊</a><a href="./?page=review">我的重点</a><button type="button" class="palette" id="choose-paint" aria-haspopup="dialog" aria-label="选择配色">配色</button><button id="mode">日夜切换</button></header><dialog id="paintbox" aria-label="画家调色盘"><div>
+<header><a href="./?page=exam">← C 语言小工坊</a><a href="./index.html?page=review">我的重点</a><button type="button" class="palette" id="choose-paint" aria-haspopup="dialog" aria-label="选择配色">配色</button><button id="mode">日夜切换</button></header><dialog id="paintbox" aria-label="画家调色盘"><div>
  <div class="paint-bar"><strong>调色盘 · 25 组</strong><small>点选色卡预览</small></div>
  <div id="paint-options"></div><div class="paint-bar"><b id="painting" aria-live="polite"></b><button id="paint-reset">取消</button><button id="paint-save">使用配色</button></div>
  </div></dialog>
@@ -321,7 +346,7 @@ function readClues(id){
    html+=esc(original.slice(start,pos))+'<a class="signal" id="signal'+i+'" href="#explain'+i+'" data-jump="explain'+i+'"><mark>'+esc(word)+'</mark></a>';
    start=pos+word.length;
  }
- const lines=rows.map(([word,title,code,why],i)=>`<section class="reason" tabindex="-1" id="explain${i}"><a data-jump="signal${i}" href="#signal${i}" class="backword">回原文 ↑</a><small>${i+1} / ${rows.length}</small><h4><mark>${esc(word)}</mark> → ${esc(title)}</h4><code>${esc(code)}</code><p>${esc(why)}</p></section>`).join('');
+ const lines=rows.map(([word,title,code,why],i)=>`<section class="reason" tabindex="-1" id="explain${i}"><a data-jump="signal${i}" href="#signal${i}" class="backword">回原文 ↑</a><small>${i+1} / ${rows.length}</small><h4><mark>${esc(word)}</mark> → ${esc(title)}</h4><button type="button" data-point="exam-${id}-${i}">☆ 标重点</button><code style="margin-top:.7rem">${esc(code)}</code><p>${esc(why)}</p></section>`).join('');
  return `<div class="readingAid"><details class="original" open><summary>英文原题 · 点高亮词看解题技巧</summary><small>按原卷文字整理，保留待纠正的写法。先猜每个高亮词要你做什么，再点它核对。</small><pre>${html+esc(original.slice(start))}</pre></details><div class="flex"><h3>读题技巧 · ${rows.length} 处提示</h3><button type="button" id="foldHints" aria-expanded="true">收起解析，自己试试</button></div><div id="reasons">${lines}</div><a class="pill" href="./index.html?page=tips&amp;question=${id}">看本题相关技巧卡 ↗</a></div>`;
 }
 function bindClues(){
@@ -359,7 +384,11 @@ function render(jump){
  <div class="flex">${neighbor(papers[i-1],'← 上一组')}<a href="?catalog=1">全部题目</a>${neighbor(papers[i+1],'下一组 →')}</div>`;
  el('save').onclick=()=>download('answer.c',code);
  if(r.id==='24-4')el('cities').onclick=()=>download('cities.txt',city);
- bindClues();
+ bindClues();refreshPoints();
+ const clue=new URLSearchParams(location.search).get('clue');
+ if(clue!==null && /^\d+$/.test(clue)) window.addEventListener('load',()=>{
+ const dest=el('explain'+clue);if(dest){dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'})}
+ },{once:true});
  el('copy').onclick=async function(){
  try{await navigator.clipboard.writeText(code);this.textContent='已复制'}catch{const range=document.createRange();range.selectNodeContents(el('source'));getSelection().removeAllRanges();getSelection().addRange(range);this.textContent='已选中，请复制'}
  setTimeout(()=>this.textContent='复制代码',2000);
