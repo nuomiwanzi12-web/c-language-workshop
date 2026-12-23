@@ -1,0 +1,1 @@
+window.workshopConfig={"url": "https://upapqypfcqadbitvxywe.supabase.co", "key": "sb_publishable_dKIUrgs0b7XTYMjH6mPthA_BEib7Gnn"};
