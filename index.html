@@ -3,7 +3,8 @@
 <head>
 <script src="cloud-config.js"></script>
 <script defer src="supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"></script>
-<script src="cloud.js"></script>
+<script src="journal.js"></script>
+<script src="cloud.js?v=book1"></script>
 <style>
 #cwLogin{max-width:min(90vw,26rem);border:1px solid var(--line);border-radius:1.8rem;padding:1.5rem;background:var(--paper,#fff);color:var(--ink,#263142)}
 #cwLogin::backdrop{background:#14284480}#cwLogin input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;font:inherit;border:1px solid currentColor;border-radius:.8rem;padding:.6rem;margin:.4rem 0 1rem;color:inherit;background:transparent}
@@ -4196,7 +4197,7 @@ window.addEventListener('storage',outgoing);
 }
 function buildPage(){
  const main=$('main'),lib=$('#library'),trail=$('#trail');
- const groups={transfer:'手机同步',tips:'做题技巧',roadmap:'学习路线图',lessons:'课程目录',exam:'历年考点',review:'重点复习',compare:'易混点速查','array-demo':'数组演示'};
+ const groups={notes:'我的笔记',questions:'我的问题',transfer:'手机同步',tips:'做题技巧',roadmap:'学习路线图',lessons:'课程目录',exam:'历年考点',review:'重点复习',compare:'易混点速查','array-demo':'数组演示'};
  const params=new URLSearchParams(location.search);
  const old=location.hash.slice(1);
  const key=params.get('page')||old||'home';
@@ -4220,7 +4221,7 @@ function buildPage(){
    card('lessons','逐课学习','15 章 · 77 个知识点 · 已学完 '+completed.size+' 章')+
    card('tips','做题技巧','看英文选写法 · 65 张技巧卡与 16 道自测')+card('exam','历年考点','六套试卷考点分布与高频题型')+
    card('papers','真题逐行讲解','选年份和题号，逐行读懂程序')+
-   card('transfer','手机同步','账号自动同步 · 也可扫码合并')+card('review','重点复习','已标记 '+allCount()+' 条笔记')+
+   card('notes','我的笔记','按章节回看，点标题回到原文')+card('questions','我的问题','先自己想，再展开 Answer')+card('transfer','手机同步','账号自动同步 · 也可扫码合并')+card('review','重点复习','已标记 '+allCount()+' 条重点')+
    card('compare','易混点速查','查语法差异和常见错误')+
    card('array-demo','数组演示','逐步执行循环，观察下标变化'));
  }else if(page==='lessons'){
@@ -4266,7 +4267,7 @@ function buildPage(){
   sheet.className='exam-card';
   sheet.append(...special.childNodes);
   $('#exam').replaceChildren(sheet);
- }else if(page==='transfer'){transferPage(lib)}else if(page==='tips'){studyTips(lib)}else if(page==='exam'){
+ }else if(page==='notes'||page==='questions'){lib.innerHTML='<h2 class="section-title">'+title+'</h2><div id="notebook"></div>'}else if(page==='transfer'){transferPage(lib)}else if(page==='tips'){studyTips(lib)}else if(page==='exam'){
   $('#exam-list').classList.add('shelves');
   for(const box of document.querySelectorAll('#exam-list > details')){
     const a=document.createElement('a');
@@ -4352,7 +4353,7 @@ function illustrateBranch(){
  const chapter=lessons[index];
  const n=chapter?topicDetails[chapter[0]].findIndex((_,i)=>key===chapter[0]+'-'+(i+1)):-1;
  const seed=chapter?.[0]==='files' && n>=3?153+n-3:chapter?.[0]==='linked'?(key==='linked'?141:n<0?152:142+n):index>=0 ? (n>=0 ? 14+lessons.slice(0,index).reduce((sum,[id])=>sum+(id==="files"?3:topicDetails[id].length),0)+n : key===chapter[0]?index:125+index)
-    : ({'transfer':65,'tips':66,'roadmap':68,'review':69,'array-demo':70,'exam':71,'compare':72,'lessons':73}[key]??74+examNotes.findIndex(row=>'exam-'+row[1]===key));
+    : ({'notes':64,'questions':63,'transfer':65,'tips':66,'roadmap':68,'review':69,'array-demo':70,'exam':71,'compare':72,'lessons':73}[key]??74+examNotes.findIndex(row=>'exam-'+row[1]===key));
  const heading=$('main .lesson-opening h3,main .section-opening h2,main .topic h5,main h2');
  if(!heading)return;
  const wrap=heading.closest('.lesson-opening,.section-opening');
