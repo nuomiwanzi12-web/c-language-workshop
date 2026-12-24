@@ -312,7 +312,16 @@ document.addEventListener('click',e=>{
 });
 window.addEventListener('pageshow',refreshPoints);
 window.addEventListener('storage',refreshPoints);
-</script></head><body><dialog id="art-viewer" aria-labelledby="art-title">
+</script><style>
+.paperPart{scroll-margin-top:85px;margin:.8em 0;background:color-mix(in srgb,var(--a) 55%,transparent);padding:.8em 1em;border-radius:8px 24px 15px 21px;overflow-wrap:anywhere;line-height:1.8}
+.paperPart summary{cursor:pointer;display:list-item;font-weight:650}
+.paperPart summary b{display:inline-block;background:var(--b);color:var(--ink);padding:.1em .65em;border-radius:1em;margin-right:.5em}
+.paperPart summary:hover{text-decoration:underline;text-underline-offset:4px}
+.paperRow{display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;padding:.9em 0;border-bottom:1px dashed var(--line)}
+.paperRow div{grid-column:2}.paperRow code{white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;font:600 14px/1.65 monospace}
+.paperRow:hover{background:color-mix(in srgb,var(--b) 40%,transparent)}
+#answer [id]{scroll-margin-top:90px}.jumpQA{margin:1em 0}
+</style></head><body><dialog id="art-viewer" aria-labelledby="art-title">
     <form method="dialog"><strong id="art-title"></strong><button type="button" id="plain-art">看原图</button><button type="button" id="read-line">换一句</button><button autofocus>关闭</button></form>
     <div id="art-preview"></div>
 </dialog>
@@ -370,6 +379,38 @@ function bindClues(){
    node.focus({preventScroll:true});node.scrollIntoView({block:'center'});
  });
 }
+const mappingQA={"01-1a": [["输入传地址，输出传整数", [3, 4, 5]], ["原式没有唯一答案。按示例假设修正后得到 6、9、5", [6, 7, 8, 9, 10, 11, 12]]], "01-1b": [["数字按 5 到 0 输出。4 和 1 后换行，4、2、0 后还要打制表符", [3, 4, 5, 6, 7, 8, 9]]], "01-1c": [["先拒绝越界的日和月，再用 %02d 把个位数补成两位", [3, 4, 5, 6, 7, 8, 9]]], "01-2a": [["10 之后的第一个偶数是 12。第 i 项为 10 + 2i，边打印边累加", [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]]], "01-2b": [["声明、定义和调用必须使用同一个函数名", [2, 14]], ["遍历到结束符为止，只有真的读到末尾换行才扣掉它", [2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16]]], "01-3": [["两组长度分别是 m 和 k，合并长度为 m+k", [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]], ["先拼接，再逐轮把剩余最大值换到最左", [2, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]]], "01-4a": [["用 strtok 切词，把每个单词的首地址保存起来", [4, 5, 6, 7, 8, 9, 10, 11]], ["从最后一个单词倒着打印，单词内部不倒序", [12, 13, 14, 15]]], "01-4b": [["一条航班记录包含航班号、两座机场和两个时间", [3, 4, 5, 6, 7]], ["每一对花括号初始化一条航班记录", [9, 10, 11, 12, 13, 14, 15, 16]], ["只看出发机场。与任一输入代码相同就打印，目的地不参与", [17, 18, 19, 20, 21, 22, 23, 24, 25]]], "12-1a": [["面积用 0.5 × 底 × 高。示例结果为 6", [4, 5, 6, 7]], ["三组坐标差分别平方，相加后开根号，示例距离为 5", [8, 9, 10, 11]]], "12-1b": [["常见 8 位 signed char 环境得到 −128。C17 不保证所有平台相同", [3, 4, 5, 6]]], "12-1c": [["提示五次，最后显示总和与平均数", [4, 5, 6, 7, 8, 11, 12]], ["循环里累加，循环后用浮点除法求平均", [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]], "12-2a": [["从大面额向下取。示例用 3 张 50、1 张 20，剩 4.25", [6, 7, 8, 9, 10, 11, 12, 13]]], "12-2b": [["读入两端，端点也在检查范围内", [10, 11, 12, 13, 14]], ["逐个候选数调用判断函数，只打印通过的数", [16, 17, 18, 19]], ["小于 2 直接排除，试除到平方根即可", [2, 3, 4, 5, 6, 7, 8]]], "12-3": [["同位置相加，结果长度仍是 n", [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]], ["用指针传入结果数组，在原数组上降序排列", [2, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]]], "12-4a": [["原函数只换了局部副本，调用者看不到交换", [8, 9, 10, 11]], ["传入两个指针变量的地址，让函数改写它们", [2, 3, 4, 5, 6, 10]], ["只交换指向，不向字符串字面量里写字符", [3, 4, 5]]], "12-4b": [["递归每次少算一项，直到遇到停止条件", [2, 3, 4, 5]], ["前十项合计 55，题面末尾的 n 是普通字符", [8]], ["前五项合计 15。改数组容量时还要处理多余的初始化项", [9]]], "22-1a": [["输出末尾是 12。小数部分在赋给 int 时已经丢失", [3, 4]]], "22-1b": [["周长为 2 × (高 + 宽)，用 %.2f 输出两位小数", [3, 4, 5, 6, 7, 8, 9]]], "22-1c": [["反复除以 2，用位权把余数放到正确位置", [2, 3, 4, 5, 6, 7, 8, 9, 10]], ["读入整数并调用转换函数，13 对应 1101", [11, 12, 13, 14, 15, 16]]], "22-1d": [["若题面 I 与 i 混用，原样不能编译。统一后打印十行", [7, 8, 9]], ["输入 10 时从 10 × 1 打印到 10 × 10", [7, 8]]], "22-2a": [["递归求高位，再乘 10 接上当前余数", [2, 3, 4, 5]], ["32 是 2 的五次方，写成二进制是 100000", [3, 4]]], "22-2bc": [["分别检查二进制与十进制，必须同时回文", [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]], ["遍历 1 至 999，把符合条件的数相加，结果为 1772", [19, 20, 21, 22, 23, 24, 25]]], "22-3a": [["小写 e 出现 2 次，大写 E 不计入", [9, 10, 11, 12]], ["读整行，逐字符比较，命中才加一", [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]], "22-3b": [["指针每前进一步计一次数，结束符不算", [2, 3, 4, 5, 6, 7, 8]], ["testdata 长度是 8。size_t 应用 %zu 输出", [10, 11, 12, 13]]], "22-3c": [["原宏的答案只有 64，先算 64 ÷ 4，再乘 4", [2, 5]], ["加外层括号后的 4 仅供对照，不能写入原题输出", [3, 6]]], "22-4": [["原数组最多放 10 个元素，先检查长度", [3, 4, 5, 6, 7, 8, 9]], ["只保留余数非零的项，m 记录保留了几个", [10]], ["每轮选剩余最大值，示例得到 5、3、1", [12, 13, 14, 15, 16, 17, 18, 19, 20]], ["只打印筛出的 m 项", [21, 22, 23]]], "23-1a": [["起始压强用整数读取", [3, 4]], ["两种单位分别按换算系数计算", [7, 8]], ["每轮算、打印、递增，包含 50", [6, 7, 8, 9, 10, 11]], ["统一列宽为 10，浮点列保留两位小数", [5, 9]]], "23-1b": [["原变量未初始化，不能推出唯一值。7 是修正版的示例初值", [3, 4, 5]], ["比较用 ==，两个条件都要成立用 &&", [6, 7, 8, 9, 10]]], "23-1c": [["三维距离等于三个坐标差的平方和开根号", [4, 5, 6, 7, 8]], ["差值 3、4、0 得到 5.00", [7, 8]]], "23-2a": [["拒绝零，负数取其大小再拆位", [12, 13, 14, 15]], ["先处理高位再输出个位，123 得到 1+2+3=6", [2, 3, 4, 5, 6, 7, 8, 9, 10]]], "23-2b": [["n 至少为 3，先读第一项作为最大值", [3, 4, 5]], ["剩余 n−1 项只和当前最大值比较，全负数示例得到 −3", [6, 7, 8, 9, 10, 11]]], "23-3": [["三个数组共用长度 n", [14, 15, 16, 17]], ["电压电阻配对输入，电阻不能为零", [18, 19, 20]], ["每一对单独求 I = V/R", [21]], ["相邻两项左大右小就交换", [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 23]], ["升序结果为 2.50、3.00、6.00", [24]]], "23-4a": [["从右向左找词，找到后从左向右复制", [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]], ["Hello World 变成 World Hello，字母顺序不变", [5, 6, 7, 8, 9, 10, 11]]], "23-4b": [["原函数按值交换，外部仍为 10、20。这里展示修正版", [8, 9, 10]], ["传入两名玩家分数的地址，交换后为 20、10", [2, 3, 4, 5, 6, 9]], ["先暂存第一个值，防止覆盖后找不回来", [3, 4, 5]]], "24-1a": [["依次打印 100、64、55、28、10，最后 j = 256", [3, 4, 5, 6, 7, 8, 9, 10]], ["j 初值为 −1，依次变成 99、163、218、246、256", [5, 6, 7]]], "24-1b": [["按文字要求接受 00–09 和 20–49，其他范围拒绝", [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]], ["45 分解成 4 和 5，拼成 forty-five", [17, 18, 19, 20, 21, 22, 23]], ["保留前导零，整十数不拼 zero", [8, 12, 13, 21]]], "24-1c": [["第 i 次平均数用前 i 项总和除以 i，极值随输入更新", [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["依次输入 1 到 5，第五次平均值 3.00，最小 1，最大 5", [8, 9, 10, 11]]], "24-2a": [["原题分号使 if 只控制空语句，后面的输出无条件执行", [5, 6, 7]], ["删除分号后，10 打印提示，5 不打印。代码演示修正版", [3, 4, 5, 6, 7, 8]]], "24-2bc": [["用两个比较加 && 判断 70 ≤ x ≤ 150", [2, 3, 4]], ["保留 72、88、95、102、130", [6, 7, 8, 9, 10]]], "24-3": [["长度应在 1 到 100 之间，无效就重新读", [27, 28, 29, 30, 31, 32, 33, 34]], ["每组功率 P = V²/R，遇到零电阻重新输入", [35, 36, 37, 38, 39, 40, 41]], ["先按原顺序筛出严格超过阈值的下标，示例为 0 和 2", [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 42, 43, 44, 45]], ["功率降序，电压和电阻也交换同一对位置", [17, 18, 19, 20, 21, 22, 23, 24, 25]], ["按功率、电压、电阻输出，首行为 32、8、2", [46, 47, 48]]], "24-4": [["城市节点保存编号、指数、前驱和后继", [3, 4, 5, 6]], ["读取两个整数后建节点，尾插保留文件顺序", [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 33, 34, 35, 36, 37]], ["从 head 走 next，编号顺序为 1、2、3、4、5", [39, 40]], ["增加 prev 和 tail，每次插入时连好两个方向", [5, 12, 13, 14, 15]], ["从 tail 走 prev，顺序为 5、4、3、2、1", [19, 20, 21, 41, 42]], ["比较空气质量指数，查 86 命中城市 3", [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 43, 44, 45]], ["无序数据最坏仍要看 n 项，双向链表仍是 O(n)", []], ["编号有序且各段中点可直接访问时，可二分到 O(log n)", []]], "25-1ab": [["乘积初值为 1，0! 和 1! 都等于 1", [2, 3, 4, 5, 6, 7, 8]], ["选较宽的无符号整数类型，但仍要限制输入范围", [2, 3]], ["5! = 1 × 2 × 3 × 4 × 5 = 120", [4, 5]]], "25-1cd": [["从第 0 项的 1 开始，每项等于上一项乘 x/k", [2, 3, 4, 5, 6, 7, 8, 9]], ["x=2 取四项，结果约 6.33333333", [4, 5, 6, 7]], ["改用当前项的绝对值与阈值比较，示例结果约 7.38730159", [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]]], "25-2": [["输出长度要求和三类必需字符", [5, 6, 7, 8]], ["逐个读取，数组最多写入 12 个字符，超长仍需计数", [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]], ["长度 8 到 12 都合格", [30, 31, 32]], ["隐藏输入需启用 Windows 的 MASK 分支，普通 getchar 不会自动隐藏", [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]], ["三个标志分别记大写、数字、指定符号，全部满足才通过", [33, 34, 35, 36, 37, 38, 39, 40, 41, 42]]], "25-3a": [["依次输出 205、Wuhou District、55.5，完整标签见运行结果", [9, 10, 11, 12, 13, 14, 15, 16, 17]], ["数组自带存储，改为指针后还要提供可写空间", [3, 4, 5, 6, 7]]], "25-3b": [["五次结果依次是 0x47 → 0x57 → 0x56 → 0x16 → 0x36", [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]], ["第 5 位掩码是 0x20，与运算结果非零，函数返回 1", [2, 3, 4, 20]]], "25-3c": [["指针指向字面量，数组拥有可修改的副本", [3, 4]], ["只有修改数组的做法有定义，结果是 Cainan-5G-Link", [5, 6, 7]]], "25-4": [["每户四个数据字段，另加 next 保存下一户地址", [4, 5, 6, 7, 8, 9]], ["输入五户，地址要保留空格，每户分配独立节点并尾插", [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]], ["把 stdout 传给打印函数，按输入顺序显示五户", [36, 37, 38, 39, 40, 41, 50]], ["文件只打开一次，把同一个打印函数的目标换成 fp，每户一行", [36, 37, 38, 39, 40, 41, 51, 52, 53, 54, 55, 56, 57, 58]], ["比较编号，示例找 103 命中第三户", [42, 43, 44, 45, 46, 59, 60, 61]], ["地址比较用 strcmp 返回 0 表示相同。长度有上限时最坏 O(n)", []], ["为编号建立有序索引并记录文件位置，建好后可用二分查找", []]]};
+
+const extraWhy={
+'24-4':{7:'main 要拿回两个指针，所以传入 &head 和 &tail。函数内 *head 才是第一座城市的地址。',9:'假设读到 3 86，id 得到 3，aqi 得到 86，rc 得到 2。若只读到 3，rc 是 1，不能拿旧指数凑一组。',12:'四个值按定义的字段顺序填入。插入第 2 座城市时，prev 保存第 1 座的地址，next 暂时为空。',13:'先从 tail 取出旧尾地址，再改旧尾的 next。现在第 1 座能走到第 2 座了。',15:'此时才能移动尾指针。若先移动再连线，可能让新节点指向自己。',17:'正常读完和读取出错都可能得到 EOF，所以还要排除流错误。',20:'初始化位置留空，因为调用时传入的就是尾节点。每轮先打印，再向前走一步，直到越过第一个节点。',25:'key 是用户输入的空气质量指数。若写成 p->id，就变成查编号，输入 86 时找不到第 3 座城市。'},
+'25-4':{14:'调用处写 Data_Entry(&head)。函数得到的是头指针变量的地址，才能把第一户的地址写回 main。',17:'每轮重新创建临时记录。初始化为零会让 next 成为空指针，保证最后一户没有后继。',19:'scanf 读完 101 后，回车仍留在输入流里。先清掉这一行的剩余内容，下一次 fgets 才会读到 East Road。',22:'例如 East Road 后面有换行。strcspn 从头数到第一个回车或换行为止，得到 9，恰好是应该截断的位置。',26:'两个字段均为 float，所以用两个 %f 和两个地址。少读一个就停止，避免留下不完整记录。',29:'左侧 *p 是申请到的整块结构体，复制后节点拥有自己的住址。下一轮覆盖 row 不会改掉上一户。',30:'第一户时 tail 为空，跳到下一行。第二户时让第一户的 next 指向第二户，顺序就保住了。',36:'第一个参数回答从哪一户开始，第二个参数回答写到哪里。函数本身不负责打开或关闭文件。',38:'按编号、地址、耗电量、峰值功率的顺序传值。制表符分列，换行符分户。fprintf 成功返回字符数，负数才代表输出失败。',50:'stdout 是标准输出流。在普通控制台里，这次调用会把五户资料显示到屏幕。',52:'w 会清空同名文件。放在遍历之前只打开一次，否则每写一户就会抹掉前一户。',55:'这里第二个参数变成刚打开的文件。函数每轮都写一户，五户共调用五次 fprintf。',56:'缓冲的数据可能到关闭时才真正写出。即使打印函数已经失败，也必须尝试关闭一次。'},
+'25-3b':{10:'00000111 与 01000000 按位或得到 01000111，即 0x47。只把第 6 位置 1。',12:'01000111 或 00010000 得到 01010111，即 0x57。',14:'第 0 位的掩码取反后低八位为 11111110。按位与只清最低位，结果 01010110，即 0x56。',16:'0xBF 的低八位是 10111111。与 01010110 相与，清第 6 位，得到 00010110，即 0x16。',18:'把第 5 位置 1，00010110 变成 00110110，即 0x36。',3:'0x36 与 0x20 相与得到 0x20。它不等于零，所以比较表达式的值是 1。'}
+};
+function why(r,n){
+ const [c,t]=r.src[n-1];
+ const custom=extraWhy[r.id]?.[n];
+ if(custom)return custom;
+ if(c.trim()==='}'){
+  const start=r.src.slice(0,n-1).reverse().find(([x])=>x.search(/\S/)===c.search(/\S/)&&x.trim().endsWith('{'));
+  if(start){
+   const x=start[0].trim();
+   if(/^(for|while)\s*\(/.test(x))return '本轮循环体到这里结束。'+(x.startsWith('for')?'先执行循环头的更新部分，再判断是否继续。':'回到 while 条件，重新判断是否继续。');
+   if(/^(if|else|} else)/.test(x))return '这个条件分支到这里结束。没有提前返回或跳出时，继续执行分支结构后面的语句。';
+   if(!c.startsWith(' ')&&x.includes('('))return '这里是 '+x.split('(')[0].split(' ').pop()+' 函数的结束位置。'+(x.includes('main(')?'程序执行到此结束。':'执行 return 时会把控制权交还给调用它的地方。')
+  }
+ }
+ return t
+}
+function keyAnswer(r){
+ const parts=mappingQA[r.id];
+ const jump=parts.length<2?'':'<div class="links">'+r.steps.map(([k],j)=>'<button type="button" class="pill" data-part="'+j+'">'+esc(k.split('·')[0].trim())+'</button>').join('')+'</div>';
+ const visual=r.id==='01-1b'?'<p>用 · 代表一个空格，⇥ 代表制表符，↵ 代表换行。下方符号只帮你看清位置。</p><pre>'+esc(r.out.replaceAll(' ','·').replaceAll('\t','⇥').replaceAll('\n','↵\n'))+'</pre>':'';
+ return '<div class="paperAnswers" id="keyAnswers"><h3>分问参考答案</h3><p>点小问看理由和对应代码。行号与本页完整程序一致，片段需结合上下文使用。</p>'+jump+visual+parts.map(([title,nums],j)=>{
+ const [k,v]=r.steps[j];
+ let rows=nums.map((n,i)=>(i&&n!==nums[i-1]+1?'<small>接着看第 '+n+' 行</small>':'')+'<div class="paperRow"><b>'+n+'</b><code>'+esc(r.src[n-1][0].trim())+'</code><div>'+esc(why(r,n))+'</div></div>').join('');
+ return '<details class="paperPart" '+(!j?'open':'')+'><summary><b>'+esc(k)+'</b> '+esc(title)+'</summary><p><b>为什么这样答　</b>'+esc(v)+'</p>'+(nums.length?'<strong>对应代码 · 逐行看</strong>'+rows:'<small>这是解释题。写明判断的依据和成立条件即可。</small>')+'</details>'
+ }).join('')+'</div>'
+}
 function render(jump){
  const r=papers.find(x=>x.id===(new URLSearchParams(location.search).get('question')||location.hash.slice(1)))||papers[0],y=r.id.slice(0,2),i=papers.indexOf(r);
  const code=r.src.map(a=>a[0]).join('\n')+'\n';
@@ -379,20 +420,24 @@ function render(jump){
  const neighbor=(x,txt)=>x?`<a href="?question=${x.id}">${txt} · ${paperName[x.id.slice(0,2)]} ${label(x)}</a>`:'';
  el('answer').innerHTML=`<div class="flex"><b>${paperName[y]}　${label(r)}</b><a href="?catalog=1">全部题目</a></div>
  <h2>${r.title}</h2><p><b>题意　</b>${esc(r.question)}</p><div class="links">${Object.entries(r.topics).map(([k,v])=>`<a class="pill" href="./?page=${k}">${esc(v)} ↗</a>`).join('')}</div>
+ <div class="links jumpQA"><a class="pill" href="#keyAnswers">分问答案</a><a class="pill" href="#rawQA">英文原题</a><a class="pill" href="#fullQA">完整程序</a><a class="pill" href="#runQA">运行结果</a><a class="pill" href="#lineQA">逐行详解</a></div>
+ ${keyAnswer(r)}
+ <div id="rawQA"></div>
  ${readClues(r.id)}
  <h3>01　读题与解题思路</h3>
- <section class="guided">${walkthrough[r.id].slice(1).map((v,i)=>`<p><b>${['先想一想','动笔顺序','手算一遍'][i]}</b>${esc(v)}</p>`).join('')}</section><h4>分步解析</h4>
- <ol class="steps">${r.steps.map(([k,v])=>`<li><b>${esc(k)}</b>${esc(v)}</li>`).join('')}</ol>
- <div class="note"><b>容易丢分的地方　</b>${esc(r.note)}</div>
+ <section class="guided">${walkthrough[r.id].slice(1).map((v,i)=>`<p><b>${['先想一想','动笔顺序','手算一遍'][i]}</b>${esc(v)}</p>`).join('')}</section><div class="note"><b>容易丢分的地方　</b>${esc(r.note)}</div>
  ${r.id==='24-4'?'<button id="cities">下载练习文件 cities.txt</button>':''}
- <div class="flex"><h3>02　完整代码</h3><div><button id="save">下载 .c</button> <button class="primary" id="copy" aria-live="polite">复制代码</button></div></div>
+ <div class="flex"><h3 id="fullQA">02　完整参考程序</h3><div><button id="save">下载 .c</button> <button class="primary" id="copy" aria-live="polite">复制代码</button></div></div>
  <pre tabindex="0"><code id="source">${esc(code)}</code></pre>
- <h3>03　试着运行一次</h3><div class="io"><div><b>示例输入</b><pre>${esc(r.stdin||'无需输入')}</pre></div><div><b>程序输出</b><pre>${esc(r.out)}</pre></div></div>
+ <h3 id="runQA">03　参考程序的运行结果</h3><p>这里运行的是上面的示例程序。改错题、对比实验和多问合并演示，请按各小问的要求作答。</p><div class="io"><div><b>示例输入</b><pre>${esc(r.stdin||'无需输入')}</pre></div><div><b>程序输出</b><pre>${esc(r.out)}</pre></div></div>
  <p class="hint">这里显示程序实际写出的内容，不含键盘输入的回显。提示后没有换行时，下一段输出会紧接在后面。</p>
- <h3>04　逐行对照</h3><ol class="lines">${r.src.map(([c,t])=>`<li><code>${esc(c.trim())}</code><span>${esc(t)}</span></li>`).join('')}</ol>
+ <h3 id="lineQA">04　完整程序逐行对照</h3><ol class="lines">${r.src.map(([c,t],idx)=>`<li><code>${esc(c.trim())}</code><span>${esc(why(r,idx+1))}</span></li>`).join('')}</ol>
  <div class="flex">${neighbor(papers[i-1],'← 上一组')}<a href="?catalog=1">全部题目</a>${neighbor(papers[i+1],'下一组 →')}</div>`;
  el('save').onclick=()=>download('answer.c',code);
  if(r.id==='24-4')el('cities').onclick=()=>download('cities.txt',city);
+ document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{
+ const d=document.querySelectorAll('.paperPart')[Number(b.dataset.part)];d.open=true;d.querySelector('summary').focus({preventScroll:true});d.scrollIntoView({block:'start'})
+ });
  bindClues();refreshPoints();
  const clue=new URLSearchParams(location.search).get('clue');
  if(clue!==null && /^\d+$/.test(clue)) window.addEventListener('load',()=>{
